@@ -1,8 +1,13 @@
 # Use default modern completion system, needs to be in top
-if command -v compinit >/dev/null ; then
+
+if ! command -v compinit >/dev/null ; then
 	autoload -Uz +X compinit
+	compinit
 	functions[compinit]=$'print -u2 \'compinit being called at \'${funcfiletrace[1]}'${functions[compinit]}
 fi
 
-# autoload -Uz promptinit && promptinit && prompt adam2 # Set up the prompt
-autoload -Uz bashcompinit && bashcompinit # load some old bash completions
+if ! command -v bashcompinit >/dev/null ; then
+	autoload -Uz +X bashcompinit
+	bashcompinit
+	functions[bashcompinit]=$'print -u2 \'bashcompinit being called at \'${funcfiletrace[1]}'${functions[bashcompinit]}
+fi
