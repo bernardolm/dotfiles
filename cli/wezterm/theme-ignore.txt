@@ -270,3 +270,10 @@ Monokai Dark (Gogh)
 LiquidCarbon
 Cobalt Neon
 Monokai Pro (Gogh)
+Hacktober
+City Streets (terminal.sexy)
+Mariana
+mono-white (Gogh)
+HaX0R_BLUE
+JackieBrown (Gogh)
+Mono Green (Gogh)
