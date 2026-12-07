@@ -1,22 +1,22 @@
 -- https://alexplescan.com/posts/2024/08/10/wezterm/
-
 local wezterm = require 'wezterm'
+
 local module = {}
 
-local project_dirs_parents = {
+module.project_dirs_parents = {
 	wezterm.home_dir .. "/workspaces/acao-da-cidadania",
 	wezterm.home_dir .. "/workspaces/bernardolm",
 	wezterm.home_dir .. "/workspaces/misc",
 }
 
-local function project_dirs()
+function module.project_dirs()
 	-- Start with your home directory as a project, 'cause you might want
 	-- to jump straight to it sometimes.
 	local projects = { wezterm.home_dir }
 
 	-- WezTerm comes with a glob function! Let's use it to get a lua table
 	-- containing all subdirectories of your project folders.
-	for _, project_dir in ipairs(project_dirs_parents) do
+	for _, project_dir in ipairs(module.project_dirs_parents) do
 		for _, dir in ipairs(wezterm.glob(project_dir .. '/*')) do
 			-- ... and add them to the projects table.
 			table.insert(projects, dir)
@@ -28,7 +28,7 @@ end
 
 function module.choose_project()
 	local choices = {}
-	for _, value in ipairs(project_dirs()) do
+	for _, value in ipairs(module.project_dirs()) do
 		table.insert(choices, { label = value })
 	end
 

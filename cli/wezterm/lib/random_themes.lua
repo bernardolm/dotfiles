@@ -1,16 +1,16 @@
 local wezterm = require 'wezterm'
-
-local M = {}
-
 local schemes = wezterm.color.get_builtin_schemes()
 
+local blocklist = {}
+local IGNORE_FILE = "dotfiles/cli/wezterm/plugins/bernardolm_themes.wezterm/theme-ignore.txt"
+local last_active_tab_id = nil
+local M = {}
 local scheme_names = {}
+local tab_schemes = {}
+
 for name, scheme in pairs(schemes) do
 	table.insert(scheme_names, name)
 end
-
--- Path relative to $HOME, kept consistent with startup-commads.txt in gui-startup.lua.
-local IGNORE_FILE = "dotfiles/cli/wezterm/theme-ignore.txt"
 
 local function ignore_file_path()
 	local home = HomePath or wezterm.home_dir or ""
@@ -32,24 +32,14 @@ local function load_blocklist()
 	return blocklist
 end
 
-local blocklist = load_blocklist()
-
-function M.add_to_blocklist(name)
-	if not name or blocklist[name] then
-		return
-	end
-	blocklist[name] = true
-	local file = io.open(ignore_file_path(), "a")
-	if not file then
-		return
-	end
-	file:write(name .. "\n")
-	file:close()
-end
-
--- No dark/light metadata field on this wezterm build, so this reads the
--- actual background color instead of guessing from the name — catches
--- light themes whose name doesn't say "light"/"bright".
+--[[
+No dark/light metadata field
+on this wezterm build,
+so this reads the actual background color
+instead of guessing from the name -
+catches light themes
+whose name doesn't say "light"/"bright".
+]]
 local function is_light_scheme(name)
 	local scheme = schemes[name]
 	local color = wezterm.color.parse(scheme.background)
@@ -65,9 +55,6 @@ local function pick_random_scheme()
 	return scheme
 end
 
-local tab_schemes = {}
-local last_active_tab_id = nil
-
 local function scheme_for_tab(tab_id)
 	local scheme = tab_schemes[tab_id]
 	if not scheme then
@@ -77,7 +64,7 @@ local function scheme_for_tab(tab_id)
 	return scheme
 end
 
-function M.current_scheme_name(window)
+M.current_scheme_name = function(window)
 	local tab = window:active_tab()
 	if not tab then
 		return nil
@@ -85,7 +72,7 @@ function M.current_scheme_name(window)
 	return tab_schemes[tab:tab_id()]
 end
 
-function M.copy_current_scheme_name(window)
+M.copy_current_scheme_name = function(window)
 	local scheme = M.current_scheme_name(window)
 	if scheme then
 		window:copy_to_clipboard(scheme)
@@ -93,7 +80,7 @@ function M.copy_current_scheme_name(window)
 	end
 end
 
-function M.remove_current_scheme(window)
+M.remove_current_scheme = function(window)
 	local scheme = M.current_scheme_name(window)
 	if not scheme then
 		return
@@ -108,6 +95,21 @@ function M.remove_current_scheme(window)
 
 	window:toast_notification('theme', scheme .. ' added to ignore list', nil, 2000)
 end
+
+M.add_to_blocklist = function(name)
+	if not name or blocklist[name] then
+		return
+	end
+	blocklist[name] = true
+	local file = io.open(ignore_file_path(), "a")
+	if not file then
+		return
+	end
+	file:write(name .. "\n")
+	file:close()
+end
+
+blocklist = load_blocklist()
 
 wezterm.on('update-status', function(window, pane)
 	local tab = window:active_tab()
