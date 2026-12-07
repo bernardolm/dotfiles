@@ -2,7 +2,7 @@ local wezterm = require("wezterm")
 
 return function()
 	local home = HomePath or wezterm.home_dir or ""
-	local path = wezterm.config_dir .. '/lib/startup-commads.txt'
+	local path = wezterm.config_dir .. '/lib/startup_commands.txt'
 	local file = io.open(path, "r")
 	if not file then
 		return {}

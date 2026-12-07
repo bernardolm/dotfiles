@@ -14,8 +14,8 @@ SF's Medium instance (510) compensates.
 
 local darwin = {
 	-- macos_window_background_blur = 10,
-	-- window_background_opacity = 0.95,
-	-- window_frame = { font = wezterm.font('.SF NS', { weight = 510 }) },
+	window_background_opacity = 0.90,
+	window_frame = { font = wezterm.font('.SF NS') },
 	font_dirs = { '/System/Library/Fonts' }, -- NOTE: SF (system UI font) is hidden from CoreText enumeration; load it from its directory
 	native_macos_fullscreen_mode = true,
 	window_decorations = "RESIZE | INTEGRATED_BUTTONS | MACOS_FORCE_ENABLE_SHADOW",

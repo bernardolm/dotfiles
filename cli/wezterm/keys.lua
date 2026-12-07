@@ -33,6 +33,6 @@ return {
 		}
 	},
 	key_tables = {
-		theme_mode = {},
+		-- theme_mode = {},
 	},
 }
