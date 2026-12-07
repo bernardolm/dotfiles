@@ -28,5 +28,5 @@ wezterm.on("gui-startup", function(cmd)
 end)
 
 return {
-	ssh_domains = ssh_domains.ssh_domains,
+	ssh_domains = ssh_domains,
 }

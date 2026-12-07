@@ -18,16 +18,12 @@ local style          = require "style"
 
 require 'plugins'
 
--- -- Merging config
--- ---- Default
-config             = merge.MergeObject(config, behavior)
-config             = merge.MergeObject(config, keys)
-config             = merge.MergeObject(config, style)
--- ---- Per system
-config             = merge.MergeObject(config, config_darwin)
-config             = merge.MergeObject(config, config_linux)
-config             = merge.MergeObject(config, config_windows)
--- -- Merging config - end
+config = merge.merge_object(config, behavior)
+config = merge.merge_object(config, keys)
+config = merge.merge_object(config, style)
+config = merge.merge_object(config, config_darwin)
+config = merge.merge_object(config, config_linux)
+config = merge.merge_object(config, config_windows)
 
 config.ssh_domains = gui_startup.ssh_domains()
 
