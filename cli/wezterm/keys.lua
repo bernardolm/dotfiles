@@ -1,14 +1,14 @@
 -- local mux = wezterm.mux
 local wezterm = require 'wezterm'
 
-local projects = require 'projects'
-local random_theme = require 'theme'
+local projects = require 'lib.projects'
+local random_theme = require 'bernardolm_themes'
 
 return {
 	leader = {
 		key = 'a',
 		mods = 'CTRL',
-		timeout_milliseconds = 2000,
+		timeout_milliseconds = 1000,
 	},
 	keys = {
 		-- Turn off the default CMD-m Hide action, allowing CMD-m to

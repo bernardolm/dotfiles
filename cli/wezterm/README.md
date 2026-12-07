@@ -12,6 +12,24 @@ brew install lua luarocks wezterm
 luarocks install inspect
 ```
 
+## Estrutura
+
+- `wezterm.lua`: monta a config (merge de `behavior`, `keys`, `style`, `platform/*`) e termina chamando `plugins.lua`.
+- `behavior/`, `lib/`, `platform/`: eventos, funções auxiliares (`lib/init.lua` junta tudo em `lib.module`) e ajustes por sistema.
+- `plugins.lua`: só carrega e aplica os plugins, na ordem certa. Atalhos de plugin nunca sobrescrevem os de `keys.lua` (conflito vai para o log).
+- `plugins/<owner>_<repo>/`: `init.lua` carrega o plugin (com os workarounds dele) e `config.lua` guarda as opções e atalhos dele.
+- `plugins/bernardolm_*`: módulos próprios (temas e comandos de startup), registrados em `wezterm.lua`.
+
+Só um renderer de barra/abas ativo por vez (todos usam os mesmos eventos):
+`WEZTERM_STATUS_RENDERER=bar|tabline|mosaic|widgets|wezterm-status|quota-limit|agent-quota|agent-deck|theme-rotator`
+(padrão: `bar`).
+
+Validar a config (o `show-keys` esconde erros; use `ls-fonts`):
+
+```sh
+WEZTERM_LOG=info wezterm ls-fonts 2>&1 >/dev/null | grep -E 'ERROR|WARN'
+```
+
 ## SSH pede senha mesmo com a chave no 1Password
 
 ```sh
