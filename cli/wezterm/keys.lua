@@ -1,8 +1,4 @@
--- local mux = wezterm.mux
 local wezterm = require 'wezterm'
-
-local projects = require 'lib.projects'
-local random_theme = require 'bernardolm_themes'
 
 return {
 	leader = {
@@ -17,15 +13,6 @@ return {
 			key = '`',
 			mods = 'CMD',
 			action = wezterm.action.Hide,
-		},
-		-- ... add these new entries to your config.keys table
-		{
-			key = 'p',
-			mods = 'LEADER',
-			-- Present in to our project picker
-			action = wezterm.action_callback(function(window, pane)
-				window:perform_action(projects.choose_project(), pane)
-			end),
 		},
 		{
 			key = 'f',
@@ -46,19 +33,6 @@ return {
 		}
 	},
 	key_tables = {
-		theme_mode = {
-			{
-				key = 't',
-				action = wezterm.action_callback(function(window, pane)
-					random_theme.copy_current_scheme_name(window)
-				end),
-			},
-			{
-				key = 'r',
-				action = wezterm.action_callback(function(window, pane)
-					random_theme.remove_current_scheme(window)
-				end),
-			},
-		},
+		theme_mode = {},
 	},
 }
