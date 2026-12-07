@@ -1,6 +1,6 @@
 return {
+	direction = "Up",
 	key = ";",
 	mods = "CTRL",
-	direction = "Up",
 	size = { Percent = 20 },
 }

@@ -5,9 +5,9 @@ return {
 			bg_color = '#88C0D0',
 			fg_color = '#2E3440',
 			intensity = 'Normal',
-			underline = 'None',
 			italic = false,
 			strikethrough = false,
+			underline = 'None',
 		},
 		separators = {
 			arrow_solid_left = '\u{e0b0}',
@@ -20,8 +20,8 @@ return {
 		mode = {
 			enabled = true,
 			modes = {
-				normal = ' ' .. wezterm.nerdfonts.cod_home,
 				copy_mode = ' ' .. wezterm.nerdfonts.cod_copy,
+				normal = ' ' .. wezterm.nerdfonts.cod_home,
 				search_mode = ' ' .. wezterm.nerdfonts.cod_search,
 			}
 		},
@@ -36,10 +36,10 @@ return {
 			enabled = true,
 			tilde_prefix = true,
 			path_aliases = {
+				{ pattern = "/home/user/.kube", replacement = "☸️" },
 				{ pattern = "/home/user/development", replacement = "🛠️" },
-				{ pattern = "/home/user/repos", replacement = "" },
 				{ pattern = "/home/user/docker", replacement = "🐳" },
-				{ pattern = "/home/user/.kube", replacement = "☸️" }
+				{ pattern = "/home/user/repos", replacement = "" },
 			}
 		},
 		battery = { enabled = true },
