@@ -16,7 +16,6 @@ Referência para entender cada plugin e ver cada um funcionando. A fonte é o RE
   WEZTERM_STATUS_RENDERER=tabline wezterm start
   ```
 
-- Os temas e visuais também disputam a mesma coisa (cores, fundo): `kanagawa`, `neapsix`, `electric`, `window_tint`, `lantern`, `theme_rotator`. Ative um por vez. O seu `bernardolm_themes` já troca o esquema de cor a cada aba e sobrepõe `color_scheme`.
 - Os atalhos de plugin nunca sobrescrevem os de `keys.lua`. Se houver conflito, o aviso vai para o log.
 - Validar a config: `WEZTERM_LOG=info wezterm ls-fonts 2>&1 >/dev/null | grep -E 'ERROR|WARN'`.
 - Mudou um `config.lua` de plugin: toque o `wezterm.lua` ou use `Ctrl+Shift+R` (o recarregamento automático não vê arquivos carregados por `dofile`).
