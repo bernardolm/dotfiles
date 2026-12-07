@@ -14,11 +14,11 @@
 [fetch]
 	prune = true
 
-# [filter "lfs"]
-#	required = true
-#	clean = git-lfs clean -- %f
-#	smudge = git-lfs smudge -- %f
-#	process = git-lfs filter-process
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	process = git-lfs filter-process
+	required = true
+	smudge = git-lfs smudge -- %f
 
 [gpg]
   format = ssh
@@ -36,8 +36,8 @@
 [push]
   autoSetupRemote = true
 
-[rebase]
-  autoStash = true
+# [rebase]
+#   autoStash = true
 
 [status]
   short = false
@@ -48,7 +48,87 @@
 [url "git@github.com:"]
 	insteadOf = https://github.com/
 
-# # wezterm's plugin loader (libgit2) can't follow the ssh rewrite above,
-# # so keep plain https for its plugin repos.
-# [url "https://github.com/yriveiro/wezterm-status"]
-#	insteadOf = https://github.com/yriveiro/wezterm-status
+# WezTerm's libgit2 plugin loader cannot use the SSH rewrite above. Keep HTTPS
+# for the GitHub owners whose plugins are required by this config.
+[url "https://github.com/abidibo/"]
+	insteadOf = https://github.com/abidibo/
+[url "https://github.com/adriankarlen/"]
+	insteadOf = https://github.com/adriankarlen/
+[url "https://github.com/agergec/"]
+	insteadOf = https://github.com/agergec/
+[url "https://github.com/annie444/"]
+	insteadOf = https://github.com/annie444/
+[url "https://github.com/aureolebigben/"]
+	insteadOf = https://github.com/aureolebigben/
+[url "https://github.com/bad-noodles/"]
+	insteadOf = https://github.com/bad-noodles/
+[url "https://github.com/btrachey/"]
+	insteadOf = https://github.com/btrachey/
+[url "https://github.com/chrisgve/"]
+	insteadOf = https://github.com/chrisgve/
+[url "https://github.com/davidrr-f/"]
+	insteadOf = https://github.com/davidrr-f/
+[url "https://github.com/dfaerch/"]
+	insteadOf = https://github.com/dfaerch/
+[url "https://github.com/dfsramos/"]
+	insteadOf = https://github.com/dfsramos/
+[url "https://github.com/edengibson/"]
+	insteadOf = https://github.com/edengibson/
+[url "https://github.com/eric162/"]
+	insteadOf = https://github.com/eric162/
+[url "https://github.com/isseii10/"]
+	insteadOf = https://github.com/isseii10/
+[url "https://github.com/juanracm/"]
+	insteadOf = https://github.com/juanracm/
+[url "https://github.com/kawaiselbst/"]
+	insteadOf = https://github.com/kawaiselbst/
+[url "https://github.com/KawaiiSelbst/"]
+	insteadOf = https://github.com/KawaiiSelbst/
+[url "https://github.com/koh-sh/"]
+	insteadOf = https://github.com/koh-sh/
+[url "https://github.com/kanagawa-community/"]
+	insteadOf = https://github.com/kanagawa-community/
+[url "https://github.com/m-marbouh/"]
+	insteadOf = https://github.com/m-marbouh/
+[url "https://github.com/michaelbrusegard/"]
+	insteadOf = https://github.com/michaelbrusegard/
+[url "https://github.com/mikkasendke/"]
+	insteadOf = https://github.com/mikkasendke/
+[url "https://github.com/mlflexer/"]
+	insteadOf = https://github.com/mlflexer/
+[url "https://github.com/neapsix/"]
+	insteadOf = https://github.com/neapsix/
+[url "https://github.com/pro-vi/"]
+	insteadOf = https://github.com/pro-vi/
+[url "https://github.com/quantonganh/"]
+	insteadOf = https://github.com/quantonganh/
+[url "https://github.com/rootiest/"]
+	insteadOf = https://github.com/rootiest/
+[url "https://github.com/ryanmsnyder/"]
+	insteadOf = https://github.com/ryanmsnyder/
+[url "https://github.com/sei40kr/"]
+	insteadOf = https://github.com/sei40kr/
+[url "https://github.com/selectnull/"]
+	insteadOf = https://github.com/selectnull/
+[url "https://github.com/srackham/"]
+	insteadOf = https://github.com/srackham/
+[url "https://github.com/sravioli/"]
+	insteadOf = https://github.com/sravioli/
+[url "https://github.com/tomauskasz/"]
+	insteadOf = https://github.com/tomauskasz/
+[url "https://github.com/Tomauskasz/"]
+	insteadOf = https://github.com/Tomauskasz/
+[url "https://github.com/usrivastava92/"]
+	insteadOf = https://github.com/usrivastava92/
+[url "https://github.com/vieitesss/"]
+	insteadOf = https://github.com/vieitesss/
+[url "https://github.com/william-ricchiuti/"]
+	insteadOf = https://github.com/william-ricchiuti/
+[url "https://github.com/winter-again/"]
+	insteadOf = https://github.com/winter-again/
+[url "https://github.com/xarvex/"]
+	insteadOf = https://github.com/xarvex/
+[url "https://github.com/yriveiro/"]
+	insteadOf = https://github.com/yriveiro/
+[url "https://github.com/zsh-sage/"]
+	insteadOf = https://github.com/zsh-sage/
