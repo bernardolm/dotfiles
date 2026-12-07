@@ -1,6 +1,4 @@
-local module = {}
-
-function module.copy_table(source)
+return function(source)
 	local target = {}
 	if type(source) ~= "table" then
 		return target
@@ -10,5 +8,3 @@ function module.copy_table(source)
 	end
 	return target
 end
-
-return module

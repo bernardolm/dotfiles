@@ -1,7 +1,3 @@
-local module = {}
-
-function module.ssh_username(target)
+return function(target)
 	return target:match("^([^@]+)@")
 end
-
-return module

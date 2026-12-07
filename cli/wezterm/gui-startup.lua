@@ -1,7 +1,9 @@
 local wezterm = require("wezterm")
 local mux = wezterm.mux
 
-local lib = require "lib"
+local ssh_domains = require "lib.ssh_domains"
+local startup_commands = require "lib.startup_commands"
+local startup_tab_options = require "lib.startup_tab_options"
 
 wezterm.on("gui-startup", function(cmd)
 	if #mux.all_windows() > 0 then
@@ -14,9 +16,9 @@ wezterm.on("gui-startup", function(cmd)
 			return
 		end
 
-		local commands = lib.module.startup_commands()
+		local commands = startup_commands()
 		for i = 2, #commands do
-			local tab_opts, title = lib.module.startup_tab_options(commands[i], nil)
+			local tab_opts, title = startup_tab_options(commands[i], nil)
 			local tab = window:spawn_tab(tab_opts)
 			if title then
 				tab:set_title(title)
@@ -26,5 +28,5 @@ wezterm.on("gui-startup", function(cmd)
 end)
 
 return {
-	ssh_domains = lib.module.ssh_domains,
+	ssh_domains = ssh_domains.ssh_domains,
 }

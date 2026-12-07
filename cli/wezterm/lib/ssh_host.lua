@@ -1,8 +1,4 @@
-local module = {}
-
-function module.ssh_host(target)
+return function(target)
 	local host = target:gsub("^.+@", "")
 	return host:gsub("^%[", ""):gsub("%].*$", "")
 end
-
-return module

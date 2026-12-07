@@ -10,6 +10,7 @@
 ```sh
 brew install lua luarocks wezterm
 luarocks install inspect
+luarocks install wezterm-types # Global install
 ```
 
 ## Estrutura

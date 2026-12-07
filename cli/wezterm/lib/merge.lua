@@ -1,13 +1,11 @@
-local module = {}
-
-function module.MergeObject(target, source)
+local function merge_object(target, source)
 	if type(target) ~= "table" then
 		target = {}
 	end
 
 	for key, value in pairs(source) do
 		if type(value) == "table" and type(target[key]) == "table" then
-			module.MergeObject(target[key], value)
+			merge_object(target[key], value)
 		else
 			target[key] = value
 		end
@@ -16,4 +14,4 @@ function module.MergeObject(target, source)
 	return target
 end
 
-return module
+return merge_object

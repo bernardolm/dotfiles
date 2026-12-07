@@ -35,7 +35,9 @@ Canvased Pastel (terminal.sexy)
 Catppuccin Frappe
 Catppuccin Frappé (Gogh)
 CGA
+City Streets (terminal.sexy)
 Cloud (terminal.sexy)
+Cobalt Neon
 CobaltNeon (Gogh)
 Codeschool (base16)
 Color Star (terminal.sexy)
@@ -95,9 +97,11 @@ Greenscreen (dark) (terminal.sexy)
 Gruber (base16)
 Gruvbox dark, pale (base16)
 Gruvbox Material (Gogh)
+Hacktober
 Hardcore (Gogh)
 Harper
 Harper (Gogh)
+HaX0R_BLUE
 HaX0R_GR33N
 HaX0R_R3D
 Hemisu Dark (Gogh)
@@ -129,6 +133,7 @@ iTerm2 Default
 iTerm2 Tango Dark
 Ivory Dark (terminal.sexy)
 Jackie Brown (Gogh)
+JackieBrown (Gogh)
 Jason Wryan (terminal.sexy)
 Jellybeans (Gogh)
 Jup (Gogh)
@@ -140,12 +145,14 @@ Konsolas
 Lab Fox
 Laser
 Later This Evening
+LiquidCarbon
 LiquidCarbonTransparent
 LiquidCarbonTransparentInverse
 Low Contrast (terminal.sexy)
 Lunaria Dark (Gogh)
 LunariaDark (Gogh)
 LunariaEclipse (Gogh)
+Mariana
 Marrakesh (base16)
 Marrakesh (dark) (terminal.sexy)
 Mathias
@@ -163,6 +170,7 @@ MonaLisa
 Mono (terminal.sexy)
 Mono Amber (Gogh)
 Mono Cyan (Gogh)
+Mono Green (Gogh)
 Mono Red (Gogh)
 Mono Theme (terminal.sexy)
 Mono Yellow (Gogh)
@@ -171,8 +179,11 @@ mono-amber (Gogh)
 mono-cyan (Gogh)
 mono-green (Gogh)
 mono-red (Gogh)
+mono-white (Gogh)
 mono-yellow (Gogh)
 Monokai (dark) (terminal.sexy)
+Monokai Dark (Gogh)
+Monokai Pro (Gogh)
 Muse (terminal.sexy)
 Nature Suede (terminal.sexy)
 Neopolitan
@@ -207,6 +218,7 @@ Retro
 Ryuuko
 s3r0 modified (terminal.sexy)
 Sat (Gogh)
+Scarlet Protocol
 Sea Shells (Gogh)
 Selenized Dark (Gogh)
 seoulbones_dark
@@ -265,15 +277,3 @@ XCode Dusk (base16)
 Zenburn (Gogh)
 zenburn (terminal.sexy)
 zenburned
-Scarlet Protocol
-Monokai Dark (Gogh)
-LiquidCarbon
-Cobalt Neon
-Monokai Pro (Gogh)
-Hacktober
-City Streets (terminal.sexy)
-Mariana
-mono-white (Gogh)
-HaX0R_BLUE
-JackieBrown (Gogh)
-Mono Green (Gogh)

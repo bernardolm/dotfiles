@@ -1,19 +1,21 @@
-local module = {}
+return function()
+	local ssh_domain_name = require "lib.ssh_domain_name"
+	local ssh_host = require "lib.ssh_host"
+	local ssh_target = require "lib.ssh_target"
+	local ssh_username = require "lib.ssh_username"
+	local startup_commands = require "lib.startup_commands"
 
-function module.ssh_domains()
 	local domains = {}
-	for _, command in ipairs(module.startup_commands()) do
-		local target = module.ssh_target(command)
+	for _, command in ipairs(startup_commands()) do
+		local target = ssh_target(command)
 		if target then
 			table.insert(domains, {
-				name = module.ssh_domain_name(target),
-				remote_address = module.ssh_host(target),
-				username = module.ssh_username(target),
+				name = ssh_domain_name(target),
+				remote_address = ssh_host(target),
+				username = ssh_username(target),
 				multiplexing = "None",
 			})
 		end
 	end
 	return domains
 end
-
-return module

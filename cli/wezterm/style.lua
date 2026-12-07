@@ -3,10 +3,10 @@ local wezterm = require 'wezterm'
 print('loading style')
 
 local style             = {
-	-- color_scheme      = 'Tokyo Night',
+	-- color_scheme   = 'Tokyo Night',
 	font_size      = 20,
 	line_height    = 1.4,
-	window_padding = { left = 20, right = 20, top = 40, bottom = 20 },
+	window_padding = { left = 30, right = 30, top = 15, bottom = 15 },
 }
 
 style.colors            = {
@@ -43,9 +43,9 @@ style.harfbuzz_features = {
 }
 
 style.window_frame      = {
-	-- font_size = 14,
-	active_titlebar_bg = '#1c1c1c',
-	inactive_titlebar_bg = '#1c1c1c',
+	font_size = 20,
+	-- active_titlebar_bg = '#1c1c1c',
+	-- inactive_titlebar_bg = '#1c1c1c',
 }
 
 return style
