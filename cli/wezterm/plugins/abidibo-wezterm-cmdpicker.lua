@@ -1,0 +1,3 @@
+return {
+	title = "WezTerm Commands"
+}
