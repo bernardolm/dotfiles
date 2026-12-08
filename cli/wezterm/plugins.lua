@@ -11,7 +11,7 @@ local list     = {
 		-- 'quantonganh/quickselect.wezterm',
 	},
 	keys = {
-		'zsh-sage/toggle_terminal.wez',
+		-- 'zsh-sage/toggle_terminal.wez',
 	},
 	panel = {
 		-- 'agergec/panes-in-sync.wezterm',
@@ -40,7 +40,7 @@ local list     = {
 	tabsbar = {
 		-- 'adriankarlen/bar.wezterm',
 		-- 'eric162/wezterm-agent-deck',
-		'michaelbrusegard/tabline.wez',
+		-- 'michaelbrusegard/tabline.wez',
 		-- 'pro-vi/wezterm-attention',
 		-- 'selectnull/pinned-tabs.wezterm',
 		-- 'sravioli/mosaic.wz',
@@ -82,6 +82,18 @@ local list     = {
 local iterable = require("lib.iterable")
 local slugify  = require("lib.slugify")
 
+local function createOrGetConfig(path)
+	local file = io.open(path, "r")
+
+	if not file then
+		file = assert(io.open(path, "w"))
+		file:write('return {}')
+	end
+	file:close()
+
+	return dofile(path)
+end
+
 for name in iterable(list) do
 	local slug = slugify(name)
 	local url = "https://github.com/" .. name
@@ -96,16 +108,18 @@ for name in iterable(list) do
 
 	local path = wezterm.config_dir .. '/plugins/' .. slug .. '.lua'
 
-	local file = io.open(path, "r")
-	if file then
-		file:close()
-	else
-		file = assert(io.open(path, "w"))
-		file:write('return {}')
-		file:close()
-	end
+	-- local file = io.open(path, "r")
+	-- if file then
+	-- 	file:close()
+	-- else
+	-- 	file = assert(io.open(path, "w"))
+	-- 	file:write('return {}')
+	-- 	file:close()
+	-- end
 
-	local cfg = dofile(path)
+	-- local cfg = dofile(path)
+
+	local cfg = createOrGetConfig(path)
 
 	if name == 'michaelbrusegard/tabline.wez' then
 		plugin.setup(cfg)
