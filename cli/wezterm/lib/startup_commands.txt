@@ -12,7 +12,9 @@
 # cd $HOME ; zsh
 # cd $HOME && cmd='ssh 192.168.3.230' && echo "> $cmd" && eval $cmd ;
 # cd $HOME && cmd='ssh 192.168.3.231' && echo "> $cmd" && eval $cmd ;
-# tuios
 # wezterm cli set-tab-title "ssh localhost" && ssh localhost
 # wezterm cli set-tab-title "vm-04" ; cd $HOME ; gcloud compute ssh vm-04
 # wezterm cli set-tab-title "vpn" ; cd $HOME ; ~/Dropbox/personal/vpn/acao/openvpn.sh
+wezterm cli set-tab-title "github" ; cd ~ ; tuios
+wezterm cli set-tab-title "github" ; cd ~ ; gh dash
+cd ~/dotfiles
