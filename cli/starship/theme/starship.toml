@@ -93,7 +93,9 @@ symbol = '-'
 style = 'bold green'
 
 [gcloud]
-disabled = false
+# Desligado: uso só um projeto, então não precisa aparecer no prompt.
+# (O `$gcloud` continua em `format`, porque um "#" dentro daquela string multilinha seria impresso como texto.)
+disabled = true
 format = '[$symbol $project:$region]($style)'
 style = 'bg:color_section_5 fg:color_foreground_text_dark'
 symbol = '🇬️ ☁️ '
