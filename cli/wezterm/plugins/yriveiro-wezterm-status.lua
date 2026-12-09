@@ -26,14 +26,14 @@ return {
 			}
 		},
 		hostname = {
-			enabled = true
+			enabled = false
 		},
 		workspace = {
 			enabled = true,
 			icon = wezterm.nerdfonts.md_television_guide,
 		},
 		cwd = {
-			enabled = true,
+			enabled = false,
 			tilde_prefix = true,
 			path_aliases = {
 				{ pattern = "/home/user/.kube", replacement = "☸️" },
@@ -42,9 +42,9 @@ return {
 				{ pattern = "/home/user/repos", replacement = "" },
 			}
 		},
-		battery = { enabled = true },
+		battery = { enabled = false },
 		date = {
-			enabled = true,
+			enabled = false,
 			format = '%H:%M',
 			icon = wezterm.nerdfonts.md_clock_time_three_outline,
 		}

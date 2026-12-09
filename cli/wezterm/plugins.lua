@@ -34,16 +34,16 @@ local list     = {
 		-- 'srackham/tabsets.wezterm',
 	},
 	status = {
-		-- 'yriveiro/wezterm-status',
+		'yriveiro/wezterm-status',
 	},
 	tabsbar = {
 		'pro-vi/wezterm-attention', -- antes do bar: precisa ser o primeiro format-tab-title
-		'adriankarlen/bar.wezterm',
+		-- 'adriankarlen/bar.wezterm',
 		-- 'eric162/wezterm-agent-deck',
 		-- 'michaelbrusegard/tabline.wez',
 		-- 'selectnull/pinned-tabs.wezterm',
 		-- 'sravioli/mosaic.wz',
-		-- 'yriveiro/wezterm-tabs',
+		'yriveiro/wezterm-tabs',
 	},
 	themes = {
 		-- 'kanagawa-community/wezterm',

@@ -13,13 +13,15 @@ local style             = {
 
 style.colors            = {
 	-- `colors` is overlaid on top of every color scheme (including the random per-tab ones from theme.lua), so the tab bar stays readable on all of them.
-	-- tab_bar = {
-	-- active_tab = { bg_color = '#4a4a4a', fg_color = '#ffffff' },
-	-- inactive_tab = { bg_color = '#262626', fg_color = '#d8d8d8' },
-	-- inactive_tab_hover = { bg_color = '#3a3a3a', fg_color = '#ffffff' },
-	-- new_tab = { bg_color = '#1c1c1c', fg_color = '#d8d8d8' },
-	-- new_tab_hover = { bg_color = '#3a3a3a', fg_color = '#ffffff' },
-	-- },
+	-- O wezterm-status usa o active_tab como cor da barra de status: fundo claro e texto escuro para ler bem.
+	tab_bar = {
+		background = '#1a1b26',
+		active_tab = { bg_color = '#7aa2f7', fg_color = '#1a1b26' },
+		inactive_tab = { bg_color = '#292e42', fg_color = '#c0caf5' },
+		inactive_tab_hover = { bg_color = '#3b4261', fg_color = '#ffffff' },
+		new_tab = { bg_color = '#1a1b26', fg_color = '#c0caf5' },
+		new_tab_hover = { bg_color = '#3b4261', fg_color = '#ffffff' },
+	},
 }
 
 style.font              = wezterm.font_with_fallback({
@@ -45,7 +47,7 @@ style.harfbuzz_features = {
 }
 
 style.window_frame      = {
-	font_size = font_size,
+	-- font_size = 12,
 	-- active_titlebar_bg = '#1c1c1c',
 	-- inactive_titlebar_bg = '#1c1c1c',
 }
