@@ -1,8 +1,0 @@
-# Workspace "acao": repositórios da Ação da Cidadania. É a sessão inicial, por isso
-# também cria as barras docadas (topo e rodapé), que valem para todos os workspaces.
-
-launch --type=os-window-dock --dock-edge=top --dock-size=1 --dock-skip-focus --spacing=padding=0 --spacing=margin=0 --spacing=padding-bottom=14 sh -c 'exec python3 "$HOME/.config/kitty/bars/top.py"'
-launch --type=os-window-dock --dock-edge=bottom --dock-size=1 --dock-skip-focus --spacing=padding=0 --spacing=margin=0 sh -c 'exec python3 "$HOME/.config/kitty/bars/bottom.py"'
-
-cd ~/workspaces/acao-da-cidadania
-launch --title acao
