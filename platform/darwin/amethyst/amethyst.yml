@@ -1,0 +1,108 @@
+# Configuração do Amethyst
+# Sem atalhos de teclado globais e sem margens entre janelas.
+
+# Ordem dos layouts disponíveis: o primeiro é o padrão.
+layouts:
+  - two-pane
+  - uniform-columns
+  - bsp
+  - column
+  - tall
+  - fullscreen
+  - floating
+
+# ---------------------------------------------------------------
+# Atalhos desativados (false = nenhum atalho registrado)
+# ---------------------------------------------------------------
+cycle-layout: false
+cycle-layout-backward: false
+shrink-main: false
+expand-main: false
+increase-main: false
+decrease-main: false
+command1: false
+command2: false
+command3: false
+command4: false
+focus-ccw: false
+focus-cw: false
+focus-main: false
+focus-screen-ccw: false
+focus-screen-cw: false
+swap-screen-ccw: false
+swap-screen-cw: false
+swap-ccw: false
+swap-cw: false
+swap-main: false
+display-current-layout: false
+toggle-float: false
+toggle-tiling: false
+enable-tiling: false
+disable-tiling: false
+reevaluate-windows: false
+toggle-focus-follows-mouse: false
+relaunch-amethyst: false
+toggle-new-windows-to-main: false
+increase-window-max-count: false
+decrease-window-max-count: false
+throw-space-1: false
+throw-space-2: false
+throw-space-3: false
+throw-space-4: false
+throw-space-5: false
+throw-space-6: false
+throw-space-7: false
+throw-space-8: false
+throw-space-9: false
+throw-space-10: false
+throw-space-11: false
+throw-space-12: false
+throw-space-13: false
+throw-space-14: false
+throw-space-15: false
+throw-space-16: false
+throw-space-left: false
+throw-space-right: false
+focus-screen-1: false
+focus-screen-2: false
+focus-screen-3: false
+focus-screen-4: false
+focus-screen-5: false
+throw-screen-1: false
+throw-screen-2: false
+throw-screen-3: false
+throw-screen-4: false
+throw-screen-5: false
+select-tall-layout: false
+select-tall-right-layout: false
+select-wide-layout: false
+select-two-pane-layout: false
+select-two-pane-right-layout: false
+select-3column-left-layout: false
+select-middle-wide-layout: false
+select-3column-right-layout: false
+select-4column-left-layout: false
+select-4column-right-layout: false
+select-fullscreen-layout: false
+select-column-layout: false
+select-row-layout: false
+select-floating-layout: false
+select-widescreen-tall-layout: false
+select-widescreen-tall-right-layout: false
+select-bsp-layout: false
+select-uniform-columns-layout: false
+
+# ---------------------------------------------------------------
+# Sem margens entre janelas / bordas
+# ---------------------------------------------------------------
+window-margins: false
+window-margin-size: 0
+smart-window-margins: false
+
+# ---------------------------------------------------------------
+# WezTerm (janela borderless/custom) é detectado com frame 0x0 no
+# momento em que é criado; com o "float small windows" ligado o
+# Amethyst o marcava como flutuante e nunca o encaixava. Desligando
+# o heurístico, ele entra no tiling normalmente.
+# ---------------------------------------------------------------
+float-small-windows: false
