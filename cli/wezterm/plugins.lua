@@ -1,9 +1,8 @@
 local wezterm  = require "wezterm"
-local config   = wezterm.config_builder()
 
 local list     = {
 	commands = {
-		-- 'abidibo/wezterm-cmdpicker',
+		'abidibo/wezterm-cmdpicker',
 		-- 'btrachey/wezterm-replay',
 		-- 'KawaiiSelbst/keys_bypass.wez',
 	},
@@ -38,10 +37,10 @@ local list     = {
 		-- 'yriveiro/wezterm-status',
 	},
 	tabsbar = {
-		-- 'adriankarlen/bar.wezterm',
+		'pro-vi/wezterm-attention', -- antes do bar: precisa ser o primeiro format-tab-title
+		'adriankarlen/bar.wezterm',
 		-- 'eric162/wezterm-agent-deck',
 		-- 'michaelbrusegard/tabline.wez',
-		-- 'pro-vi/wezterm-attention',
 		-- 'selectnull/pinned-tabs.wezterm',
 		-- 'sravioli/mosaic.wz',
 		-- 'yriveiro/wezterm-tabs',
@@ -94,38 +93,42 @@ local function createOrGetConfig(path)
 	return dofile(path)
 end
 
-for name in iterable(list) do
-	local slug = slugify(name)
-	local url = "https://github.com/" .. name
-	local plugin = wezterm.plugin.require(url)
+return function(config)
+	for name in iterable(list) do
+		local slug = slugify(name)
+		local url = "https://github.com/" .. name
+		local plugin = wezterm.plugin.require(url)
 
-	print(name, slug, url)
+		print(name, slug, url)
 
-	-- Alguns plugins são só bibliotecas/temas e não expõem apply_to_config.
-	if type(plugin) ~= "table" or type(plugin.apply_to_config) ~= "function" then
-		goto continue
+		-- Alguns plugins são só bibliotecas/temas e não expõem apply_to_config.
+		if type(plugin) ~= "table" or type(plugin.apply_to_config) ~= "function" then
+			goto continue
+		end
+
+		local path = wezterm.config_dir .. '/plugins/' .. slug .. '.lua'
+
+		-- local file = io.open(path, "r")
+		-- if file then
+		-- 	file:close()
+		-- else
+		-- 	file = assert(io.open(path, "w"))
+		-- 	file:write('return {}')
+		-- 	file:close()
+		-- end
+
+		-- local cfg = dofile(path)
+
+		local cfg = createOrGetConfig(path)
+
+		if name == 'michaelbrusegard/tabline.wez' then
+			plugin.setup(cfg)
+		end
+
+		plugin.apply_to_config(config, cfg)
+
+		::continue::
 	end
 
-	local path = wezterm.config_dir .. '/plugins/' .. slug .. '.lua'
-
-	-- local file = io.open(path, "r")
-	-- if file then
-	-- 	file:close()
-	-- else
-	-- 	file = assert(io.open(path, "w"))
-	-- 	file:write('return {}')
-	-- 	file:close()
-	-- end
-
-	-- local cfg = dofile(path)
-
-	local cfg = createOrGetConfig(path)
-
-	if name == 'michaelbrusegard/tabline.wez' then
-		plugin.setup(cfg)
-	end
-
-	plugin.apply_to_config(config, cfg)
-
-	::continue::
+	return config
 end

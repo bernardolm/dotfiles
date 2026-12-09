@@ -13,8 +13,6 @@ local config_windows = require "platform.windows"
 local merge_object   = require "lib.merge_object"
 local style          = require "style"
 
-require 'plugins'
-
 config = merge_object(config, behavior)
 -- config = merge_object(config, keys)
 config = merge_object(config, style)
@@ -23,5 +21,7 @@ config = merge_object(config, config_linux)
 config = merge_object(config, config_windows)
 
 -- config.ssh_domains = gui_startup.ssh_domains()
+
+config = require 'plugins' (config)
 
 return config
