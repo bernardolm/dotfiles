@@ -57,6 +57,7 @@ def _base_links(root: Path, system: str, profile: str) -> list[tuple[Path, Path]
 
 	if system == "darwin" and profile != "server":
 		links.append((root / "platform/darwin/amethyst/amethyst.yml", home / ".amethyst.yml"))
+		links.append((root / "cli/kitty", home / ".config/kitty"))
 
 	return links
 

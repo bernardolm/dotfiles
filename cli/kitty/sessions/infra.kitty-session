@@ -1,0 +1,11 @@
+# Workspace "infra": VPN e VMs, como no WezTerm.
+# A VPN só inicia depois da sua confirmação (pede a senha do sudo).
+
+cd ~
+new_tab vpn
+launch --title vpn zsh -ic "read -q '?Iniciar a VPN? [y/N] ' && { echo; source ~/dotfiles/cli/bin/vpn.zsh && vpn; }; exec zsh"
+
+new_tab vm-04
+launch --title vm-04 zsh -ic "ssh vm-04; exec zsh"
+
+focus_tab 0

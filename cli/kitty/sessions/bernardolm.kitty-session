@@ -1,0 +1,5 @@
+# Workspace "bernardolm": dotfiles e projetos pessoais.
+
+cd ~/workspaces/bernardolm
+new_tab bernardolm
+launch --title bernardolm
