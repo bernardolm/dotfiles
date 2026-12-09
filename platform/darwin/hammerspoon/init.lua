@@ -1,7 +1,7 @@
-hs.hotkey.bind({"cmd"}, "`", function()
-  -- hs.application.launchOrFocus("Wezterm")
+hs.hotkey.bind({ "cmd" }, "`", function()
+	-- hs.application.launchOrFocus("Wezterm")
 
-	wez = hs.application.find("Wezterm")
+	local wez = hs.application.find("Wezterm")
 
 	if wez then
 		if wez:isFrontmost() then
