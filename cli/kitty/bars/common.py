@@ -10,7 +10,6 @@ import sys
 import time
 
 # Tokyo Night
-BG = (41, 46, 66)
 FG = (192, 202, 245)
 BLUE = (122, 162, 247)
 GREEN = (158, 206, 106)
@@ -109,7 +108,7 @@ def draw(left: list[str], right: list[str]) -> None:
 	used = width(left) + width(right) + 2
 	gap = max(columns - used, 1)
 	line = f" {left_text}{' ' * gap}{right_text} "
-	background = f"\x1b[48;2;{BG[0]};{BG[1]};{BG[2]}m"
+	background = "\x1b[49m"  # fundo padrão do terminal, para a barra não destoar
 	sys.stdout.write(f"\r{background}\x1b[2K{line}\x1b[0m")
 	sys.stdout.flush()
 
