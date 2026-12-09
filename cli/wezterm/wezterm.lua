@@ -22,6 +22,7 @@ config = merge_object(config, config_windows)
 
 -- config.ssh_domains = gui_startup.ssh_domains()
 
+config = require 'contexts' (config)
 config = require 'plugins' (config)
 
 return config
