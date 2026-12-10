@@ -71,7 +71,7 @@ style = 'bg:color_section_9 fg:color_foreground_text_light'
 
 [custom.atuin_history_lines]
 command = "$HOME/dotfiles/cli/starship/functions/starship_atuin_history_lines"
-disabled = false
+disabled = true
 format = '[$symbol$output]($style)'
 style = 'bg:color_section_4 fg:color_foreground_text_dark'
 symbol = '󱆃 '
@@ -93,8 +93,6 @@ symbol = '-'
 style = 'bold green'
 
 [gcloud]
-# Desligado: uso só um projeto, então não precisa aparecer no prompt.
-# (O `$gcloud` continua em `format`, porque um "#" dentro daquela string multilinha seria impresso como texto.)
 disabled = true
 format = '[$symbol $project:$region]($style)'
 style = 'bg:color_section_5 fg:color_foreground_text_dark'
@@ -142,7 +140,7 @@ symbol = "🦫"
 style = 'bg:color_section_6 fg:color_foreground_text_dark'
 
 [hostname]
-disabled = false
+disabled = true
 format = '[ $hostname]($style)'
 ssh_only = false
 style = 'bg:color_section_2 fg:color_foreground_text_light'
@@ -151,7 +149,7 @@ style = 'bg:color_section_2 fg:color_foreground_text_light'
 disabled = false
 
 [localip]
-disabled = false
+disabled = true
 ssh_only = false
 style = 'bg:color_section_3 fg:color_foreground_text_dark'
 format = '[$localipv4]($style)'
@@ -236,6 +234,7 @@ style = 'bg:color_section_6 fg:color_foreground_text_dark'
 
 [time]
 format = '[  $time]($style)'
+time_format = '%R'
 disabled = false
 style = 'bg:color_section_1 fg:color_foreground_text_light'
 
