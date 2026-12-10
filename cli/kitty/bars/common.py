@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Funções comuns das barras do kitty (janelas docadas que desenham uma linha)."""
 from __future__ import annotations
 
 import json
@@ -26,18 +25,17 @@ def color(text: str, fg: tuple[int, int, int], bold: bool = False) -> str:
 	return f"{prefix}\x1b[38;2;{fg[0]};{fg[1]};{fg[2]}m{text}\x1b[22;39m"
 
 
-def run(command: list[str], timeout: float = 3.0) -> str | None:
+def run(command: list[str], timeout: float = 3.0, env: dict | None = None, strip: bool = True) -> str | None:
 	try:
-		result = subprocess.run(command, capture_output=True, text=True, timeout=timeout, check=False)
+		result = subprocess.run(command, capture_output=True, text=True, timeout=timeout, check=False, env=env)
 	except (OSError, subprocess.TimeoutExpired):
 		return None
 	if result.returncode != 0:
 		return None
-	return result.stdout.strip()
+	return result.stdout.strip() if strip else result.stdout
 
 
 def kitty_state() -> list[dict]:
-	"""Estado do kitty via remote control (precisa do listen_on do kitty.conf)."""
 	output = run(["kitten", "@", "ls"])
 	if not output:
 		return []
@@ -48,7 +46,6 @@ def kitty_state() -> list[dict]:
 
 
 def focused_tab_and_window(state: list[dict] | None = None) -> tuple[dict | None, dict | None]:
-	"""Aba ativa e janela focada da janela do SO focada, ignorando as próprias barras."""
 	state = kitty_state() if state is None else state
 	os_window = next((w for w in state if w.get("is_focused")), state[0] if state else None)
 	if not os_window:
@@ -72,7 +69,6 @@ AGENT_STATES = {
 
 
 def agent_statuses(state: list[dict]) -> list[str]:
-	"""Um texto por programa que reporta status (OSC 7501), com o estado mais urgente dele."""
 	urgency = list(AGENT_STATES)
 	best: dict[str, str] = {}
 	for os_window in state:
@@ -94,14 +90,12 @@ def agent_statuses(state: list[dict]) -> list[str]:
 
 
 def draw(left: list[str], right: list[str]) -> None:
-	"""Desenha uma linha com `left` colado à esquerda e `right` à direita."""
 	columns = shutil.get_terminal_size((100, 1)).columns
 	left, right = list(left), list(right)
 
 	def width(items: list[str]) -> int:
 		return len(ANSI_RE.sub("", "  ".join(items)))
 
-	# Janela estreita: tira itens da direita e depois da esquerda, em vez de quebrar a linha.
 	while width(left) + width(right) + 4 > columns and (right or len(left) > 1):
 		(right or left).pop()
 	left_text = "  ".join(left)
