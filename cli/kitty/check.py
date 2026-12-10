@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Confere a config do kitty antes de reabri-lo: python3 check.py"""
 from __future__ import annotations
 
 import importlib.util
