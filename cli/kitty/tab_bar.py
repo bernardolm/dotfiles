@@ -21,8 +21,9 @@ def draw_title(data: dict) -> str:
 	# No prompt o título é "usuario@host: /caminho" (ou só o caminho): mostra a pasta.
 	if ": " in title:
 		return _folder(title.rsplit(": ", 1)[-1])
+	# O kitty abrevia caminhos longos com "…" no início (ex.: "…/workspaces/x/y").
 	program = title.split()[0]
-	if program == title and title[0] in "/~":
+	if title[0] in "~…" or (title[0] == "/" and program == title):
 		return _folder(title)
 	# Com um comando rodando o título é o comando: mostra só o programa (primeira palavra).
 	return _folder(program) if program[0] == "/" else program
