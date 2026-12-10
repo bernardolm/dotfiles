@@ -90,8 +90,8 @@ select-uniform-columns-layout: false
 # Sem margens entre janelas / bordas
 # ---------------------------------------------------------------
 window-max-count: 3
-restore-layouts-on-launch: false
-new-windows-to-main: false
+restore-layouts-on-launch: true
+new-windows-to-main: true
 window-margins: false
 window-margin-size: 0
 smart-window-margins: false
