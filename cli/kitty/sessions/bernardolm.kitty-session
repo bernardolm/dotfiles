@@ -1,8 +1,8 @@
-# Workspace "bernardolm" (Ctrl+Cmd+1): dotfiles. É a sessão inicial, por isso também
+# Workspace "general" (Ctrl+Cmd+1): dotfiles. É a sessão inicial, por isso também
 # cria as barras docadas (topo e rodapé), que valem para todos os workspaces.
 
 launch --type=os-window-dock --dock-edge=top --dock-size=1 --dock-skip-focus --spacing=padding=0 --spacing=margin=0 --spacing=padding-bottom=14 sh -c 'exec python3 "$HOME/.config/kitty/bars/top.py"'
 launch --type=os-window-dock --dock-edge=bottom --dock-size=1 --dock-skip-focus --spacing=padding=0 --spacing=margin=0 sh -c 'exec python3 "$HOME/.config/kitty/bars/bottom.py"'
 
 cd ~/dotfiles
-launch --title bernardolm
+launch --title general
