@@ -92,15 +92,6 @@ def agent_statuses(state: list[dict]) -> list[str]:
 	return items
 
 
-def tab_separator() -> str:
-	try:
-		text = (Path(__file__).resolve().parent.parent / "tab.conf").read_text()
-	except OSError:
-		return " • "
-	match = re.search(r"^tab_separator\s+['\"]?(.*?)['\"]?\s*$", text, re.MULTILINE)
-	return match.group(1) if match else " • "
-
-
 def draw(left: list[str], right: list[str], sep: str = " ") -> None:
 	columns = shutil.get_terminal_size((100, 1)).columns
 	left, right = list(left), list(right)

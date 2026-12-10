@@ -8,6 +8,15 @@ def _folder(path: str) -> str:
 	return path.rstrip("/").rsplit("/", 1)[-1] or path
 
 
+def _cwd(data: dict) -> str:
+	if data.get("cwd"):
+		return data["cwd"]
+	try:
+		return data["tab"].active_wd or ""
+	except (KeyError, AttributeError, OSError):
+		return ""
+
+
 def draw_title(data: dict) -> str:
 	title = (data.get("title") or "").strip()
 	if not title:
@@ -17,4 +26,6 @@ def draw_title(data: dict) -> str:
 	program = title.split()[0]
 	if title[0] in "~…" or (title[0] == "/" and program == title):
 		return _folder(title)
-	return _folder(program) if program[0] == "/" else program
+	program = _folder(program) if program[0] == "/" else program
+	folder = _folder(_cwd(data)) if _cwd(data) else ""
+	return f"{program} {folder}" if folder else program
