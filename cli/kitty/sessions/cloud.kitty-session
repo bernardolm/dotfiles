@@ -1,21 +1,21 @@
 # Workspace "cloud" (Ctrl+Cmd+3): GitHub, Terraform (GCP e Cloudflare) e a vm-04.
 
-new_tab github
+new_tab
 cd ~
 launch zsh -ic "gh dash"
 
-new_tab gcp
+new_tab
 cd ~/workspaces/acao-da-cidadania/cloud/gcp/terraform
 launch
 
-new_tab cloudflare
+new_tab
 cd ~/workspaces/acao-da-cidadania/cloud/cloudflare/terraform
 launch
 
-new_tab cloud
+new_tab
 cd ~/workspaces/acao-da-cidadania/cloud
 launch
 
-new_tab vm-04
+new_tab
 cd ~
 launch zsh -ic "ssh vm-04; exec zsh"

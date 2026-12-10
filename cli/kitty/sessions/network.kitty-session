@@ -1,5 +1,5 @@
 # Workspace "network" (Ctrl+Cmd+4): VPN. Só inicia depois da sua confirmação (pede a senha do sudo).
 
-new_tab vpn
+new_tab
 cd ~
 launch zsh -ic "read -q '?Iniciar a VPN? [y/N] ' && { echo; source ~/dotfiles/cli/bin/vpn.zsh && vpn; }; exec zsh"

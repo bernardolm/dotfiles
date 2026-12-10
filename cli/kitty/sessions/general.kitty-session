@@ -5,4 +5,4 @@ launch --type=os-window-dock --dock-edge=top --dock-size=3 --dock-skip-focus --c
 launch --type=os-window-dock --dock-edge=bottom --dock-size=3 --dock-skip-focus --color=$HOME/.config/kitty/bars/bottom.conf --spacing=padding=0 --spacing=margin=0 sh -c 'exec python3 "$HOME/.config/kitty/bars/bottom.py"'
 
 cd ~/dotfiles
-launch --title general
+launch

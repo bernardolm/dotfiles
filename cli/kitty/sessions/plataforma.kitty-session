@@ -1,17 +1,17 @@
 # Workspace "plataforma" (Ctrl+Cmd+2): GitHub e os repositórios da plataforma.
 
-new_tab github
+new_tab
 cd ~
 launch zsh -ic "gh dash"
 
-new_tab acao-lib
+new_tab
 cd ~/workspaces/acao-da-cidadania/acao-lib
 launch
 
-new_tab reflex-apps
+new_tab
 cd ~/workspaces/acao-da-cidadania/reflex-apps
 launch
 
-new_tab plataforma
+new_tab
 cd ~/workspaces/acao-da-cidadania/reflex-apps/internal/plataforma
 launch
