@@ -106,30 +106,30 @@ stellar-operand-420618 = 'tec'
 us-central1 = 'uc1'
 
 [git_branch]
-disabled = false
+disabled = true
 format = '[$symbol $branch]($style)'
 style = 'bg:color_section_7 fg:color_foreground_text_dark'
 symbol = ''
 
 [git_commit]
-disabled = false
+disabled = true
 commit_hash_length = 4
 style = 'bg:color_section_7 fg:color_foreground_text_dark'
 
 [git_metrics]
-disabled = false
+disabled = true
 format = '([+$added]($added_style))([-$deleted]($deleted_style))'
 ignore_submodules = true
 added_style = 'bg:color_section_7 fg:green'
 deleted_style = 'bg:color_section_7 fg:color_section_5'
 
 [git_state]
-disabled = false
+disabled = true
 style = 'bg:color_section_7 fg:color_foreground_text_dark'
 format = '\([$state($progress_current/$progress_total)]($style)\)'
 
 [git_status]
-disabled = false
+disabled = true
 style = 'bg:color_section_7 fg:color_foreground_text_dark'
 format = '([\[$all_status$ahead_behind\]]($style))'
 
