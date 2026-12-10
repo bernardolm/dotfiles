@@ -1,10 +1,6 @@
 local wezterm = require "wezterm"
 local act = wezterm.action
 
--- Um workspace por contexto de trabalho (baseado no uso real):
---   acao        -> repositórios da Ação da Cidadania (reflex-apps, acao-lib, data-hub, cloud...)
---   bernardolm  -> projetos pessoais e dotfiles
---   infra       -> VPN, VMs e servidores (ssh, gcloud, terraform), a partir do home
 local home = wezterm.home_dir
 
 local contexts = {
