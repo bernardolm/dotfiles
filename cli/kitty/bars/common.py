@@ -2,9 +2,12 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
+import signal
 import subprocess
+from pathlib import Path
 import sys
 import time
 
@@ -89,17 +92,26 @@ def agent_statuses(state: list[dict]) -> list[str]:
 	return items
 
 
-def draw(left: list[str], right: list[str]) -> None:
+def tab_separator() -> str:
+	try:
+		text = (Path(__file__).resolve().parent.parent / "tab.conf").read_text()
+	except OSError:
+		return " • "
+	match = re.search(r"^tab_separator\s+['\"]?(.*?)['\"]?\s*$", text, re.MULTILINE)
+	return match.group(1) if match else " • "
+
+
+def draw(left: list[str], right: list[str], sep: str = " ") -> None:
 	columns = shutil.get_terminal_size((100, 1)).columns
 	left, right = list(left), list(right)
 
 	def width(items: list[str]) -> int:
-		return len(ANSI_RE.sub("", "  ".join(items)))
+		return len(ANSI_RE.sub("", sep.join(items)))
 
 	while width(left) + width(right) + 4 > columns and (right or len(left) > 1):
 		(right or left).pop()
-	left_text = "  ".join(left)
-	right_text = "  ".join(right)
+	left_text = sep.join(left)
+	right_text = sep.join(right)
 	used = width(left) + width(right) + 2
 	gap = max(columns - used, 1)
 	line = f" {left_text}{' ' * gap}{right_text} "
@@ -109,6 +121,7 @@ def draw(left: list[str], right: list[str]) -> None:
 
 
 def loop(render, interval: float = 5.0) -> None:
+	signal.signal(signal.SIGHUP, lambda *_: os.execv(sys.executable, [sys.executable, *sys.argv]))
 	sys.stdout.write("\x1b[?25l\x1b[?7l")  # esconde o cursor e desliga a quebra automática de linha
 	try:
 		while True:

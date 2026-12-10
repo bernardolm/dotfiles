@@ -1,41 +1,108 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
-import os
 from pathlib import Path
-import time
 
-from common import FG, agent_statuses, color, draw, focused_tab_and_window, kitty_state, loop, run
+from common import agent_statuses, draw, focused_tab_and_window, kitty_state, loop, run
 
-DOCKER_EVERY = 30.0
-
-_docker: dict = {"at": 0.0, "value": None}
+BRANCH_SYMBOL = ""
 
 
-STARSHIP_CONFIG = Path.home() / "dotfiles/cli/starship/theme/starship.toml"
-GIT_MODULES = ("git_branch", "git_commit", "git_metrics", "git_state", "git_status")
+def git_state(git_dir: Path) -> str | None:
+	def read(path: Path) -> str:
+		try:
+			return path.read_text().strip()
+		except OSError:
+			return ""
+
+	for folder, label in (("rebase-merge", "REBASING"), ("rebase-apply", "REBASING")):
+		if (git_dir / folder).is_dir():
+			current = read(git_dir / folder / ("msgnum" if folder == "rebase-merge" else "next"))
+			total = read(git_dir / folder / ("end" if folder == "rebase-merge" else "last"))
+			return f"({label} {current}/{total})" if current and total else f"({label})"
+	for name, label in (
+		("MERGE_HEAD", "MERGING"),
+		("CHERRY_PICK_HEAD", "CHERRY-PICKING"),
+		("REVERT_HEAD", "REVERTING"),
+		("BISECT_LOG", "BISECTING"),
+	):
+		if (git_dir / name).exists():
+			return f"({label})"
+	return None
 
 
 def git_status(cwd: str | None) -> str | None:
-	if not cwd or run(["git", "-C", cwd, "rev-parse", "--is-inside-work-tree"]) != "true":
+	if not cwd:
 		return None
-	env = {**os.environ, "STARSHIP_CONFIG": str(STARSHIP_CONFIG)}
+	info = run(["git", "-C", cwd, "rev-parse", "--is-inside-work-tree", "--absolute-git-dir"])
+	if not info or not info.startswith("true"):
+		return None
+	git_dir = Path(info.splitlines()[1])
+
+	output = run(["git", "-C", cwd, "status", "--porcelain=v2", "--branch", "--show-stash"], timeout=5.0)
+	if output is None:
+		return None
+
+	branch, oid, ahead, behind, stash = "", "", 0, 0, 0
+	conflicted = deleted = renamed = modified = staged = untracked = False
+	for line in output.splitlines():
+		if line.startswith("# branch.head "):
+			branch = line.split(" ", 2)[2]
+		elif line.startswith("# branch.oid "):
+			oid = line.split(" ", 2)[2]
+		elif line.startswith("# branch.ab "):
+			_, _, plus, minus = line.split()
+			ahead, behind = int(plus[1:]), int(minus[1:])
+		elif line.startswith("# stash "):
+			stash = int(line.split()[2])
+		elif line.startswith("u "):
+			conflicted = True
+		elif line.startswith("? "):
+			untracked = True
+		elif line[:2] in ("1 ", "2 "):
+			index, worktree = line[2], line[3]
+			renamed |= line[0] == "2"
+			deleted |= "D" in (index, worktree)
+			modified |= worktree in "MT"
+			staged |= index in "AMCT"
+
 	parts = []
-	for module in GIT_MODULES:
-		output = run(["starship", "module", module, "--path", cwd], env=env, strip=False)
-		if output:
-			parts.append(output)
-	return "".join(parts) or None
+	if branch == "(detached)":
+		parts.append(f"{BRANCH_SYMBOL} HEAD ({oid[:4]})")
+	else:
+		parts.append(f"{BRANCH_SYMBOL} {branch}")
 
+	numstat = run(["git", "-C", cwd, "diff", "--numstat"], timeout=5.0) or ""
+	added = removed = 0
+	for line in numstat.splitlines():
+		columns = line.split("\t")
+		added += int(columns[0]) if columns[0].isdigit() else 0
+		removed += int(columns[1]) if columns[1].isdigit() else 0
+	metrics = (f"+{added}" if added else "") + (f"-{removed}" if removed else "")
+	if metrics:
+		parts.append(metrics)
 
-def docker_status() -> str | None:
-	now = time.monotonic()
-	if now - _docker["at"] >= DOCKER_EVERY:
-		_docker["at"] = now
-		output = run(["docker", "ps", "-q"])
-		_docker["value"] = None if output is None else str(len(output.splitlines()))
-	value = _docker["value"]
-	return None if value is None else color(f"docker: {value}", FG)
+	if state := git_state(git_dir):
+		parts.append(state)
+
+	symbols = ""
+	symbols += "=" if conflicted else ""
+	symbols += f"${stash}" if stash else ""
+	symbols += "✘" if deleted else ""
+	symbols += "»" if renamed else ""
+	symbols += "!" if modified else ""
+	symbols += "+" if staged else ""
+	symbols += "?" if untracked else ""
+	if ahead and behind:
+		symbols += f"⇕⇡{ahead}⇣{behind}"
+	elif ahead:
+		symbols += f"⇡{ahead}"
+	elif behind:
+		symbols += f"⇣{behind}"
+	if symbols:
+		parts.append(f"[{symbols}]")
+
+	return " ".join(parts)
 
 
 def render() -> None:
@@ -43,10 +110,9 @@ def render() -> None:
 	_, window = focused_tab_and_window(state)
 	cwd = (window or {}).get("cwd")
 	git = git_status(cwd)
-	docker = docker_status()
-	left = [*([git] if git else []), *([docker] if docker else []), *agent_statuses(state)]
+	left = [*([git] if git else []), *agent_statuses(state)]
 	draw(left, [])
 
 
 if __name__ == "__main__":
-	loop(render, interval=5.0)
+	loop(render, interval=0.5)

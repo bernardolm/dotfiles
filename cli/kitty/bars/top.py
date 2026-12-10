@@ -3,9 +3,10 @@ from __future__ import annotations
 
 import re
 import socket
+import threading
 import time
 
-from common import BLUE, CYAN, GREEN, RED, color, draw, focused_tab_and_window, loop, run
+from common import BLUE, CYAN, DIM, GREEN, RED, color, draw, focused_tab_and_window, loop, run, tab_separator
 
 ATUIN_EVERY = 60.0
 
@@ -29,33 +30,32 @@ def local_ip() -> str | None:
 		return None
 
 
-def atuin_lines() -> str | None:
-	now = time.monotonic()
-	if now - _atuin["at"] >= ATUIN_EVERY:
-		_atuin["at"] = now
-		output = run(["atuin", "stats"], timeout=10.0) or ""
+def _refresh_atuin() -> None:
+	while True:
+		output = run(["atuin", "stats"], timeout=30.0) or ""
 		match = re.search(r"Unique commands:\s+(\d+)", output)
 		_atuin["value"] = match.group(1) if match else None
+		time.sleep(ATUIN_EVERY)
+
+
+def atuin_lines() -> str | None:
 	return _atuin["value"]
 
 
 def render() -> None:
 	tab, _ = focused_tab_and_window()
 	title = (tab or {}).get("title") or "-"
-	left = [
-		color("workspace:", BLUE),
-		color(f"{title}", CYAN),
-		color("vpn:", BLUE),
-		color("on", GREEN) if vpn_on() else color("off", RED),
-	]
 	ip, lines = local_ip(), atuin_lines()
-	right = [
+	items = [
+		color("📁 ", BLUE) + color(title, CYAN),
+		color("vpn: ", BLUE) + (color("on", GREEN) if vpn_on() else color("off", RED)),
 		color(hostname(), CYAN),
 		*([color(ip, BLUE)] if ip else []),
-		*([color(f"atuin: {lines}", BLUE)] if lines else []),
+		*([color(f"📜 {lines}", BLUE)] if lines else []),
 	]
-	draw(left, right)
+	draw(items, [], sep=color(tab_separator(), DIM))
 
 
 if __name__ == "__main__":
-	loop(render, interval=1.0)
+	threading.Thread(target=_refresh_atuin, daemon=True).start()
+	loop(render, interval=0.5)
