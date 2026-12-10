@@ -1,15 +1,4 @@
 #!/usr/bin/env python3
-"""Liga e desliga o Cloudflare WARP sob demanda, para ele não iniciar sozinho.
-
-Uso:
-	warp.py off      desconecta, fecha o app e desabilita o início automático (pede sudo)
-	warp.py on       habilita e inicia o serviço (pede sudo) e abre o app
-	warp.py status   mostra se o app e o serviço estão rodando
-
-O WARP se inicia sozinho por causa do daemon em /Library/LaunchDaemons
-(RunAtLoad + KeepAlive, roda como root) e do item de login do app.
-Sem o daemon rodando o app abre, mas não consegue conectar.
-"""
 from __future__ import annotations
 
 import os
@@ -47,7 +36,6 @@ def off() -> None:
 	for label in (UPDATER, DAEMON):
 		run(["sudo", "launchctl", "bootout", f"system/{label}"])
 		run(["sudo", "launchctl", "disable", f"system/{label}"])
-	# Item de login do app; se o macOS recusar, desligue em Ajustes do Sistema > Geral > Itens de Início de Sessão.
 	run(["launchctl", "disable", f"gui/{UID}/{LOGIN_ITEM}"])
 	status()
 
