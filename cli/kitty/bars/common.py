@@ -112,7 +112,10 @@ def loop(render, interval: float = 5.0) -> None:
 	sys.stdout.write("\x1b[?25l\x1b[?7l")  # esconde o cursor e desliga a quebra automática de linha
 	try:
 		while True:
-			render()
+			try:
+				render()
+			except Exception as error:
+				draw([color(f"erro na barra: {error!r}", RED)], [])
 			time.sleep(interval)
 	except KeyboardInterrupt:
 		sys.stdout.write("\x1b[?25h\x1b[?7h")
