@@ -56,9 +56,9 @@ def main() -> int:
 
 	sessions = [Path(startup)] if startup and Path(startup).is_file() else []
 	for session in sessions + list((ROOT / "sessions").glob("*.kitty-session")):
-		for script in re.findall(r'bars/(\w+\.py)', session.read_text()):
+		for script in re.findall(r'bars/(\w+\.(?:py|conf))', session.read_text()):
 			if not (ROOT / "bars" / script).is_file():
-				errors.append(f"{session.name}: script da barra não existe: bars/{script}")
+				errors.append(f"{session.name}: arquivo da barra não existe: bars/{script}")
 
 	tab_bar = ROOT / "tab_bar.py"
 	if not tab_bar.is_file():

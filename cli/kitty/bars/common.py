@@ -115,8 +115,12 @@ def draw(left: list[str], right: list[str], sep: str = " ") -> None:
 	used = width(left) + width(right) + 2
 	gap = max(columns - used, 1)
 	line = f" {left_text}{' ' * gap}{right_text} "
-	background = "\x1b[49m"  # fundo padrão do terminal, para a barra não destoar
-	sys.stdout.write(f"\r{background}\x1b[2K{line}\x1b[0m")
+	rows = shutil.get_terminal_size((100, 3)).lines
+	middle = rows // 2 + 1
+	screen = "\x1b[49m"
+	for row in range(1, rows + 1):
+		screen += f"\x1b[{row};1H\x1b[2K" + (line if row == middle else "")
+	sys.stdout.write(screen + "\x1b[0m")
 	sys.stdout.flush()
 
 

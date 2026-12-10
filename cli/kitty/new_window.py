@@ -30,8 +30,9 @@ def main() -> None:
 	window = kitten("launch", "--type=os-window", "--cwd=current")
 	for edge, script in BARS:
 		kitten(
-			"launch", "--type=os-window-dock", f"--dock-edge={edge}", "--dock-size=1", "--dock-skip-focus",
-			"--spacing=padding=0", "--spacing=margin=0", "--spacing=padding-top=14", "--spacing=padding-bottom=14",
+			"launch", "--type=os-window-dock", f"--dock-edge={edge}", "--dock-size=3", "--dock-skip-focus",
+			f"--color={os.path.expanduser('~')}/.config/kitty/bars/{edge}.conf",
+			"--spacing=padding=0", "--spacing=margin=0",
 			f"--match=window_id:{window}",
 			"sh", "-c", f'exec python3 "$HOME/.config/kitty/bars/{script}"',
 		)
