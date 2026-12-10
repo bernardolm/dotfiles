@@ -63,7 +63,7 @@ def main() -> int:
 	tab_bar = ROOT / "tab_bar.py"
 	if not tab_bar.is_file():
 		errors.append("tab_bar.py não está na raiz de cli/kitty (o kitty só o lê de lá)")
-	for script in [tab_bar, *sorted((ROOT / "bars").glob("*.py"))]:
+	for script in [tab_bar, ROOT / "new_window.py", *sorted((ROOT / "bars").glob("*.py"))]:
 		if script.is_file() and (message := check_imports(script)):
 			errors.append(message)
 
