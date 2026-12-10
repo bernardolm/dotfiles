@@ -1,5 +1,3 @@
-# Workspace "network" (Ctrl+Cmd+4): VPN. Só inicia depois da sua confirmação (pede a senha do sudo).
-
 new_tab
 cd ~
 launch --hold /opt/homebrew/bin/python3 /Users/bernardo/dotfiles/cli/bin/vpn.py

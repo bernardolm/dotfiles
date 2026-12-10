@@ -1,5 +1,3 @@
-# Workspace "cloud" (Ctrl+Cmd+3): GitHub, Terraform (GCP e Cloudflare) e a vm-04.
-
 new_tab
 cd ~
 launch /opt/homebrew/bin/gh dash
@@ -17,5 +15,9 @@ cd ~/workspaces/acao-da-cidadania/cloud
 launch
 
 new_tab
+cd ~/workspaces/acao-da-cidadania/docker-services
+launch
+
+new_tab
 cd ~
-launch --hold gcloud compute ssh --tunnel-through-iap vm-04
+launch --hold /opt/homebrew/bin/gcloud compute ssh --tunnel-through-iap vm-04

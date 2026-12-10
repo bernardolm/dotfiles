@@ -1,5 +1,3 @@
-# Workspace "plataforma" (Ctrl+Cmd+2): GitHub e os repositórios da plataforma.
-
 new_tab
 cd ~
 launch /opt/homebrew/bin/gh dash
