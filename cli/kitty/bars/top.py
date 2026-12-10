@@ -2,7 +2,7 @@
 """Barra superior do kitty: contexto (aba) e VPN."""
 from __future__ import annotations
 
-from common import BLUE, GREEN, RED, color, draw, focused_tab_and_window, loop, run
+from common import BLUE, GREEN, CYAN, RED, color, draw, focused_tab_and_window, loop, run
 
 
 def vpn_on() -> bool:
@@ -13,11 +13,13 @@ def render() -> None:
 	tab, _ = focused_tab_and_window()
 	title = (tab or {}).get("title") or "-"
 	left = [
-		color(f"contexto: {title}", BLUE, bold=True),
-		color("vpn: on", GREEN) if vpn_on() else color("vpn: off", RED),
+		color(f"workspace:", BLUE),
+		color(f"{title}", CYAN),
+		color("vpn:", BLUE),
+		color("on", GREEN) if vpn_on() else color("off", RED),
 	]
 	draw(left, [])
 
 
 if __name__ == "__main__":
-	loop(render, interval=3.0)
+	loop(render, interval=1.0)
