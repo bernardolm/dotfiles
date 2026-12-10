@@ -64,4 +64,4 @@ def render() -> None:
 
 if __name__ == "__main__":
 	threading.Thread(target=_refresh_atuin, daemon=True).start()
-	loop(render, interval=0.5)
+	loop(render, interval=2.0)

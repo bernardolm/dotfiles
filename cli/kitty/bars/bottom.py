@@ -115,4 +115,4 @@ def render() -> None:
 
 
 if __name__ == "__main__":
-	loop(render, interval=0.5)
+	loop(render, interval=5.0)
