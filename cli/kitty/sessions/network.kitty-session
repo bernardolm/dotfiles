@@ -2,4 +2,4 @@
 
 new_tab
 cd ~
-launch zsh -ic "read -q '?Iniciar a VPN? [y/N] ' && { echo; source ~/dotfiles/cli/bin/vpn.zsh && vpn; }; exec zsh"
+launch --hold /opt/homebrew/bin/python3 /Users/bernardo/dotfiles/cli/bin/vpn.py

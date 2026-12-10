@@ -2,7 +2,7 @@
 
 new_tab
 cd ~
-launch zsh -ic "gh dash"
+launch /opt/homebrew/bin/gh dash
 
 new_tab
 cd ~/workspaces/acao-da-cidadania/cloud/gcp/terraform
@@ -18,4 +18,4 @@ launch
 
 new_tab
 cd ~
-launch zsh -ic "ssh vm-04; exec zsh"
+launch --hold gcloud compute ssh --tunnel-through-iap vm-04
