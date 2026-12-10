@@ -3,13 +3,7 @@
 
 # Ordem dos layouts disponíveis: o primeiro é o padrão.
 layouts:
-  - two-pane
-  - uniform-columns
-  - bsp
-  - column
   - tall
-  - fullscreen
-  - floating
 
 # ---------------------------------------------------------------
 # Atalhos desativados (false = nenhum atalho registrado)
@@ -95,6 +89,9 @@ select-uniform-columns-layout: false
 # ---------------------------------------------------------------
 # Sem margens entre janelas / bordas
 # ---------------------------------------------------------------
+window-max-count: 3
+restore-layouts-on-launch: false
+new-windows-to-main: false
 window-margins: false
 window-margin-size: 0
 smart-window-margins: false
