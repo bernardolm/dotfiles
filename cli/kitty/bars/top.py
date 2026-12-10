@@ -13,7 +13,7 @@ def render() -> None:
 	tab, _ = focused_tab_and_window()
 	title = (tab or {}).get("title") or "-"
 	left = [
-		color(f"workspace:", BLUE),
+		color("workspace:", BLUE),
 		color(f"{title}", CYAN),
 		color("vpn:", BLUE),
 		color("on", GREEN) if vpn_on() else color("off", RED),
