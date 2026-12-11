@@ -91,7 +91,10 @@ select-uniform-columns-layout: false
 # ---------------------------------------------------------------
 window-max-count: 3
 restore-layouts-on-launch: true
-new-windows-to-main: true
+
+# Novas janelas entram no FIM da lista, não no início. Com `true`, cada janela
+# aberta assumia o painel principal (coluna da esquerda) e empurrava as demais.
+new-windows-to-main: false
 mouse-swaps-windows: true
 window-margins: false
 window-margin-size: 0
