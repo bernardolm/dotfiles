@@ -1,0 +1,42 @@
+line-length = 120
+output-format = "concise" # expected one of `concise`, `full`, `json`, `json-lines`, `junit`, `grouped`, `github`, `gitlab`, `pylint`, `rdjson`, `azure`, `sarif`
+extend-exclude = [".venv", "build", "dist", "*.md"]
+
+[format]
+indent-style = "tab"
+quote-style = "double"
+
+[lint]
+select = [
+	"E",
+	"E402",
+	"F",
+	"F401",
+	"I",
+	# "PLC0415",
+	# "PT",
+	# "RUF100",
+	# "T201",
+	# "TID251",
+	# "UP",
+]
+ignore = [
+	# "C0114",
+	# "C0116",
+	"E501",
+	"EXE001",
+	"LOG015",
+	# "E101",
+	# "E402"
+	# "EXE002",
+	# "PT011",
+	# "UP042",
+	# "W191",
+]
+
+[lint.isort]
+force-single-line = false
+
+[lint.flake8-pytest-style]
+fixture-parentheses = false
+parametrize-names-type = "tuple"

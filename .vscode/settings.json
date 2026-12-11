@@ -5,6 +5,12 @@
 	"pylint.ignorePatterns": [
 		".v1/**/*.py"
 	],
+	"pylint.args": [
+		"--disable=C0114",
+		"--disable=C0116",
+		"--disable=C0301",
+		"--disable=W0311",
+	],
 	"python.analysis.exclude": [
 		".v1/**",
 		"**/__pycache__",

@@ -3,13 +3,25 @@ root = true
 [*]
 charset = utf-8
 end_of_line = lf
-insert_final_newline = true
-trim_trailing_whitespace = true
-indent_style = tab
 indent_size = 2
+indent_style = tab
+insert_final_newline = true
 tab_width = 2
+trim_trailing_whitespace = true
 
 [*.{yml,yaml}]
-indent_style = space
 indent_size = 2
-tab_width = 2
+indent_style = space
+max_line_length = off
+
+[*.md]
+max_line_length = off
+
+[*.{toml,sh,sql}]
+max_line_length = off
+
+[.githooks/*]
+max_line_length = off
+
+[Makefile]
+max_line_length = off
