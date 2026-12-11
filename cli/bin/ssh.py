@@ -1,11 +1,16 @@
 from __future__ import annotations
 
+import logging
 import os
-from pathlib import Path
 import re
+import sys
+from pathlib import Path
 
+from common import run
 from logger import log_debug
-from pyfunctions.common import run
+
+logging.basicConfig(level=logging.INFO, stream=sys.stdout)
+logger = logging.getLogger()
 
 
 def ssh_agent_kill(argv: list[str]) -> int:
@@ -21,14 +26,14 @@ def ssh_agent_kill(argv: list[str]) -> int:
 def ssh_agents_running(argv: list[str]) -> int:
 	result = run(["pgrep", "-x", "ssh-agent"], capture=True)
 	count = len(result.stdout.split()) if result.returncode == 0 else 0
-	print(str(count))
+	logger.info(str(count))
 	return 0
 
 
 def ssh_agent_running(argv: list[str]) -> int:
 	result = run(["pgrep", "-x", "ssh-agent"], capture=True)
 	count = len(result.stdout.split()) if result.returncode == 0 else 0
-	print("1" if count > 0 else "0")
+	logger.info("1" if count > 0 else "0")
 	return 0
 
 
@@ -37,7 +42,7 @@ def ssh_agent_loaded_keys(argv: list[str]) -> int:
 	count = len(result.stdout.split()) if result.returncode == 0 else 0
 	if count == 1:
 		keys = run(["ssh-add", "-L"], capture=True).stdout.splitlines()
-		print(str(len(keys)))
+		logger.info(str(len(keys)))
 	return 0
 
 
@@ -60,7 +65,7 @@ def ssh_agent_my_key_is_loaded(argv: list[str]) -> int:
 def ssh_agent_ppid(argv: list[str]) -> int:
 	result = run(["pgrep", "-x", "ssh-agent"], capture=True)
 	if result.returncode == 0:
-		print(" ".join(result.stdout.split()))
+		logger.info(" ".join(result.stdout.split()))
 	return 0
 
 
@@ -78,7 +83,7 @@ def ssh_agent_start(argv: list[str]) -> int:
 
 	output_script = os.environ.get("SSH_AGENT_OUTPUT_SCRIPT")
 	if output_script:
-		Path(output_script).write_text(output)
+		Path(output_script).write_text(output, encoding="utf-8")
 
 	log_debug(["ssh agent have been started"])
 	return 0
@@ -89,21 +94,21 @@ def ssh_agent_state(argv: list[str]) -> int:
 	output = (result.stdout or "") + (result.stderr or "")
 	state = "alive"
 
-	if "No such file or directory" in output:
-		state = "no_connection"
-	elif "Connection refused" in output:
-		state = "no_connection"
-	elif "Could not open a connection to your authentication agent." in output:
+	if (
+		"No such file or directory" in output
+		or "Connection refused" in output
+		or "Could not open a connection to your authentication agent." in output
+	):
 		state = "no_connection"
 	elif "The agent has no identities." in output:
 		state = "empty"
 
-	print(state)
+	logger.info(state)
 	return 0
 
 
 def ssh_envs(argv: list[str]) -> int:
-	print("")
+	logger.info("")
 	original = os.environ.get("SHELL_DEBUG")
 	os.environ["SHELL_DEBUG"] = "1"
 
@@ -123,7 +128,7 @@ def ssh_envs(argv: list[str]) -> int:
 		os.environ.pop("SHELL_DEBUG", None)
 	else:
 		os.environ["SHELL_DEBUG"] = original
-	print("")
+	logger.info("")
 	return 0
 
 
@@ -153,11 +158,11 @@ def ssh_fs_dpipe(argv: list[str]) -> int:
 
 def ssh_route_port(argv: list[str]) -> int:
 	if len(argv) < 4:
-		print("sintax:\nssh_route_port port_to_route remote_ssh_user remote_ssh_host remote_ssh_port")
+		logger.info("sintax:\nssh_route_port port_to_route remote_ssh_user remote_ssh_host remote_ssh_port")
 		return 1
 	port_to_route, remote_user, remote_host, remote_port = argv[:4]
 	extra = argv[4:]
 	cmd = ["ssh", "-D", port_to_route, "-N", f"{remote_user}@{remote_host}", "-p", remote_port, *extra]
-	print("sintax:\nssh_route_port port_to_route remote_ssh_user remote_ssh_host remote_ssh_port")
-	print("\nrunning:\n" + " ".join(cmd))
+	logger.info("sintax:\nssh_route_port port_to_route remote_ssh_user remote_ssh_host remote_ssh_port")
+	logger.info("\nrunning:\n%s", " ".join(cmd))
 	return run(cmd).returncode

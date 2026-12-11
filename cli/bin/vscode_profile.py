@@ -1,19 +1,17 @@
-#!/usr/bin/env python3
+#!/usr/bin/env /opt/homebrew/bin/python3
 from __future__ import annotations
 
 import json
+import logging
 import os
-from pathlib import Path
 import re
 import shlex
 import subprocess
 import sys
+from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-	sys.path.insert(0, str(ROOT))
-
-from bin.platform import platform
+logging.basicConfig(level=logging.INFO, stream=sys.stdout)
+logger = logging.getLogger()
 
 __all__ = ["get_active_vscode_profile", "is_running_inside_vscode"]
 
@@ -45,13 +43,12 @@ def _profile_sync_paths() -> list[Path]:
 	paths: list[Path] = []
 	home = Path.home()
 	appdata = os.environ.get("APPDATA")
-	resolved_platform = platform()
 
-	if resolved_platform == "darwin":
+	if sys.platform == "darwin":
 		paths.append(home / "Library/Application Support/Code/User/sync/profiles/lastSyncprofiles.json")
-	if resolved_platform in {"alpine", "linux", "termux", "ubuntu", "wsl"}:
+	if sys.platform.startswith("linux"):
 		paths.append(home / ".config/Code/User/sync/profiles/lastSyncprofiles.json")
-	if resolved_platform == "windows" and appdata:
+	if sys.platform in {"win32", "cygwin"} and appdata:
 		paths.append(Path(appdata) / "Code/User/sync/profiles/lastSyncprofiles.json")
 
 	# Useful fallbacks when platform detection does not behave as expected.
@@ -75,7 +72,7 @@ def _known_profile_names() -> set[str]:
 
 		try:
 			payload = json.loads(path.read_text(encoding="utf-8"))
-		except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+		except OSError, UnicodeDecodeError, json.JSONDecodeError:
 			continue
 
 		content = payload.get("syncData", {}).get("content")
@@ -89,7 +86,8 @@ def _known_profile_names() -> set[str]:
 
 		names = {
 			item["name"].strip()
-			for item in profiles if isinstance(item, dict) and isinstance(item.get("name"), str) and item["name"].strip()
+			for item in profiles
+			if isinstance(item, dict) and isinstance(item.get("name"), str) and item["name"].strip()
 		}
 		if names:
 			return names
@@ -190,4 +188,4 @@ def get_active_vscode_profile() -> str:
 
 
 if __name__ == "__main__":
-	print(get_active_vscode_profile())
+	logger.info(get_active_vscode_profile())

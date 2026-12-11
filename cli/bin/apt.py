@@ -1,10 +1,15 @@
 from __future__ import annotations
 
-from pathlib import Path
+import logging
 import re
+import sys
+from pathlib import Path
 
+from common import run, tmp_user_root
 from logger import log_debug, log_error, log_finish, log_info, log_start
-from pyfunctions.common import run, tmp_user_root
+
+logging.basicConfig(level=logging.INFO, stream=sys.stdout)
+logger = logging.getLogger()
 
 
 def _absent_pub_keys() -> list[str]:
@@ -21,7 +26,7 @@ def apt_list_absent_pub_key(argv: list[str]) -> int:
 	keys = _absent_pub_keys()
 	out_file.write_text("\n".join(keys))
 	if keys:
-		print("\n".join(keys))
+		logger.info("\n".join(keys))
 	return 0
 
 
@@ -40,7 +45,7 @@ def apt_list_installed(argv: list[str]) -> int:
 	pattern = argv[0] if argv else ""
 	packages = _apt_list_installed(pattern)
 	if packages:
-		print("\n".join(packages))
+		logger.info("\n".join(packages))
 	return 0
 
 
@@ -80,7 +85,7 @@ def apt_ppa_check(argv: list[str]) -> int:
 			if not entry:
 				continue
 
-			print(f"ENTRY: {entry}")
+			logger.info("ENTRY: %s", entry)
 			parts = entry.split("/")
 			host = parts[2] if len(parts) > 2 else ""
 
@@ -89,19 +94,19 @@ def apt_ppa_check(argv: list[str]) -> int:
 				ppa = parts[4] if len(parts) > 4 else ""
 				paths = list(Path("/var/lib/apt/lists").glob(f"*{user}*{ppa}*Packages"))
 				count = _package_count(paths)
-				print(f"PPA: ppa:{user}/{ppa}")
-				print(f"FILENAME: {source}")
-				print(f"{count} package(s) installed")
-				print("")
+				logger.info("PPA: ppa:%s/%s", user, ppa)
+				logger.info("FILENAME: %s", source)
+				logger.info("%s package(s) installed", count)
+				logger.info("")
 			else:
 				user = parts[2] if len(parts) > 2 else ""
 				ppa = parts[3] if len(parts) > 3 else ""
 				paths = list(Path("/var/lib/apt/lists").glob(f"*{user}*Packages"))
 				count = _package_count(paths)
-				print(f"REPOSITORY: {user}/{ppa}")
-				print(f"FILENAME: {source}")
-				print(f"{count} package(s) installed")
-				print("")
+				logger.info("REPOSITORY: %s/%s", user, ppa)
+				logger.info("FILENAME: %s", source)
+				logger.info("%s package(s) installed", count)
+				logger.info("")
 	return 0
 
 

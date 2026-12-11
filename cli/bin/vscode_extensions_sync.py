@@ -1,15 +1,20 @@
-#!/usr/bin/env python3
+#!/usr/bin/env /opt/homebrew/bin/python3
 from __future__ import annotations
 
 import json
-from pathlib import Path
+import logging
 import re
 import shutil
 import subprocess
+import sys
+from pathlib import Path
 
 from common import strip_trailing_commas, unique_strings
 from json_util import strip_jsonc_comments
 from vscode_profile import get_active_vscode_profile, is_running_inside_vscode
+
+logging.basicConfig(level=logging.INFO, stream=sys.stdout)
+logger = logging.getLogger()
 
 _EXTENSION_ID_RE = re.compile(r"\b[a-z0-9][a-z0-9-]*\.[a-z0-9][a-z0-9-]*\b", re.IGNORECASE)
 _ANSI_RESET = "\033[0m"
@@ -28,7 +33,7 @@ def _load_group_extensions(data: dict[str, object], group_name: str, file_path: 
 	if items is None:
 		return []
 	if not isinstance(items, list):
-		raise ValueError(f"'{group_name}' must be a list in {file_path}.")
+		raise TypeError(f"'{group_name}' must be a list in {file_path}.")
 
 	unique: list[str] = []
 	seen: set[str] = set()
@@ -48,7 +53,7 @@ def load_extensions_config(file_path: Path) -> dict[str, object]:
 	normalized = strip_trailing_commas(strip_jsonc_comments(raw))
 	data = json.loads(normalized)
 	if not isinstance(data, dict):
-		raise ValueError(f"Invalid format in {file_path}: expected an object with extension groups.")
+		raise TypeError(f"Invalid format in {file_path}: expected an object with extension groups.")
 	return data
 
 
@@ -121,12 +126,13 @@ def list_installed_extensions(code_bin: str, profile_name: str | None = None) ->
 		_with_profile_args([code_bin, "--list-extensions"], profile_name),
 		capture_output=True,
 		text=True,
+		check=False,
 	)
 	if proc.returncode != 0:
 		output = (proc.stderr or proc.stdout).strip()
-		print("Warning: could not list installed extensions; removals will be attempted directly.")
+		logger.info("Warning: could not list installed extensions; removals will be attempted directly.")
 		if output:
-			print(f"  {output.splitlines()[-1]}")
+			logger.info("  %s", output.splitlines()[-1])
 		return None
 
 	return {line.strip() for line in proc.stdout.splitlines() if line.strip()}
@@ -168,7 +174,7 @@ def _print_action_status(
 	status_kind: str,
 ) -> None:
 	colored = _style(f"{extension} - {status_text}", _status_color(status_kind))
-	print(f"{_action_prefix(idx, total, action_label)} {colored}")
+	logger.info("%s %s", _action_prefix(idx, total, action_label), colored)
 
 
 def _print_dependency_status(
@@ -179,7 +185,7 @@ def _print_dependency_status(
 ) -> None:
 	lead = _style(f"Removing dependency of extension {parent_extension}:", _ANSI_WHITE, _ANSI_BOLD)
 	colored = _style(f"{dependency_extension} - {status_text}", _status_color(status_kind))
-	print(f"    {lead} {colored}")
+	logger.info("    %s %s", lead, colored)
 
 
 def dependency_blockers_from_error(output: str, target_extension: str) -> list[str]:
@@ -214,7 +220,7 @@ def uninstall_extension_with_dependency_resolution(
 	visited_path.add(extension_key)
 
 	cmd = _with_profile_args([code_bin, "--uninstall-extension", extension], profile_name)
-	proc = subprocess.run(cmd, capture_output=True, text=True)
+	proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
 	if proc.returncode == 0:
 		if installed_extensions is not None:
 			installed_extensions.discard(extension)
@@ -248,7 +254,7 @@ def uninstall_extension_with_dependency_resolution(
 		if not blocker_success:
 			return False, False, f"FAILED (dependency not removed: {blocker})"
 
-	retry_proc = subprocess.run(cmd, capture_output=True, text=True)
+	retry_proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
 	if retry_proc.returncode == 0:
 		if installed_extensions is not None:
 			installed_extensions.discard(extension)
@@ -289,7 +295,7 @@ def sync_extensions(
 			warnings.append(raw_ext)
 			prefix = _style(f"[{idx:02d}/{total}]", _ANSI_WHITE)
 			message = _style(f"WARNING: invalid entry '{raw_ext}', skipping.", _ANSI_YELLOW)
-			print(f"{prefix} {message}")
+			logger.info("%s %s", prefix, message)
 			continue
 
 		action_label = "Removing" if action == "remove" else "Installing"
@@ -335,7 +341,7 @@ def sync_extensions(
 		cmd = _with_profile_args([code_bin, "--install-extension", ext], profile_name)
 		cmd.append("--force")
 
-		proc = subprocess.run(cmd, capture_output=True, text=True)
+		proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
 		if proc.returncode == 0:
 			if action == "remove" and installed_extensions is not None:
 				installed_extensions.discard(ext)
@@ -352,17 +358,17 @@ def sync_extensions(
 			status = f"{status}: {last_line}"
 		_print_action_status(idx, total, action_label, ext, status, "error")
 
-	print("")
-	print(f"Total: {total}")
-	print(f"Installations: {install_count}")
-	print(f"Removals: {remove_count}")
-	print(f"Warnings: {len(warnings)}")
-	print(f"Success: {total - len(failures)}")
-	print(f"Failures: {len(failures)}")
+	logger.info("")
+	logger.info("Total: %s", total)
+	logger.info("Installations: %s", install_count)
+	logger.info("Removals: %s", remove_count)
+	logger.info("Warnings: %s", len(warnings))
+	logger.info("Success: %s", total - len(failures))
+	logger.info("Failures: %s", len(failures))
 	if failures:
-		print("Extensions with failures:")
+		logger.info("Extensions with failures:")
 		for ext in failures:
-			print(f"- {ext}")
+			logger.info("- %s", ext)
 		return 1
 	return 0
 
@@ -375,17 +381,17 @@ def main() -> int:
 	extensions_file = Path.home() / "dotfiles" / "ui" / "vscode" / "extensions.jsonc"
 	code_bin = detect_code_binary()
 	if not code_bin:
-		print("VS Code CLI not found. Add 'code' to PATH.")
+		logger.info("VS Code CLI not found. Add 'code' to PATH.")
 		return 2
 
 	if not extensions_file.exists():
-		print(f"File not found: {extensions_file}")
+		logger.info("File not found: %s", extensions_file)
 		return 2
 
 	try:
 		config_data = load_extensions_config(extensions_file)
-	except (OSError, json.JSONDecodeError, ValueError) as exc:
-		print(f"Failed to load extensions from {extensions_file}: {exc}")
+	except (OSError, json.JSONDecodeError, TypeError, ValueError) as exc:
+		logger.info("Failed to load extensions from %s: %s", extensions_file, exc)
 		return 2
 
 	default_extensions = _default_extensions_from_data(config_data, extensions_file)
@@ -410,16 +416,20 @@ def main() -> int:
 	for idx, (target_profile, mode, install_extensions) in enumerate(install_targets, start=1):
 		if len(install_targets) > 1:
 			if idx > 1:
-				print("")
+				logger.info("")
 			header = _style(
 				f"Synchronizing profile [{idx}/{len(install_targets)}]: {target_profile} ({mode})",
 				_ANSI_WHITE,
 				_ANSI_BOLD,
 			)
-			print(header)
+			logger.info(header)
 
 		if not install_extensions:
-			print(f"No extensions to install for profile '{target_profile}' in: {extensions_file}")
+			logger.info(
+				"No extensions to install for profile '%s' in: %s",
+				target_profile,
+				extensions_file,
+			)
 			continue
 
 		run_status = sync_extensions(
@@ -433,9 +443,13 @@ def main() -> int:
 
 	cleanup_profiles = unique_strings([_DEFAULT_PROFILE_NAME, *stage2_profiles])
 	if cleanup_profiles:
-		print("")
-		header = _style("Final cleanup: removing extensions not declared in extensions.jsonc", _ANSI_WHITE, _ANSI_BOLD)
-		print(header)
+		logger.info("")
+		header = _style(
+			"Final cleanup: removing extensions not declared in extensions.jsonc",
+			_ANSI_WHITE,
+			_ANSI_BOLD,
+		)
+		logger.info(header)
 	for cleanup_profile in cleanup_profiles:
 		installed_extensions = list_installed_extensions(code_bin, profile_name=cleanup_profile)
 		if installed_extensions is None:
@@ -444,12 +458,12 @@ def main() -> int:
 
 		remove_actions = [f"{ext}-" for ext in sorted(installed_extensions - declared_extensions)]
 		if not remove_actions:
-			print(f"Profile '{cleanup_profile}': no undeclared extensions to remove.")
+			logger.info("Profile '%s': no undeclared extensions to remove.", cleanup_profile)
 			continue
 
-		print("")
+		logger.info("")
 		profile_header = _style(f"Cleanup profile: {cleanup_profile}", _ANSI_WHITE, _ANSI_BOLD)
-		print(profile_header)
+		logger.info(profile_header)
 		run_status = sync_extensions(
 			remove_actions,
 			code_bin=code_bin,

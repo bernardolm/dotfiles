@@ -2,7 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from pyfunctions.common import remove_paths, run, tmp_user_root
+from common import remove_paths, run, tmp_user_root
+from pyfunctions import docker
 
 
 def apt_server_pristine(argv: list[str]) -> int:
@@ -66,8 +67,6 @@ def autoclean(argv: list[str]) -> int:
 		snap_clean([])
 
 	if run(["docker", "ps"], check=False).returncode == 0:
-		from pyfunctions import docker
-
 		docker.docker_clean([])
 
 	home = Path.home()

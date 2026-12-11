@@ -1,12 +1,17 @@
 from __future__ import annotations
 
+import logging
 import os
-from pathlib import Path
 import re
+import sys
 import time
+from pathlib import Path
 
-from pyfunctions.common import dotfiles_root, last_backup_version, run
+from common import dotfiles_root, last_backup_version, run
 from pyfunctions.zsh import now_value, progress_bar
+
+logging.basicConfig(level=logging.INFO, stream=sys.stdout)
+logger = logging.getLogger()
 
 
 def dns_local_setup(argv: list[str]) -> int:
@@ -22,7 +27,7 @@ def dns_systemd_resolved_stop(argv: list[str]) -> int:
 		run(["sudo", "systemctl", "stop", "systemd-resolved"])
 		run(["sudo", "systemctl", "disable", "systemd-resolved"])
 	else:
-		print("systemd-resolved isn't active")
+		logger.info("systemd-resolved isn't active")
 	return 0
 
 
@@ -32,7 +37,7 @@ def ip_host_over_wsl_nat(argv: list[str]) -> int:
 		if "default" in line.lower():
 			parts = line.split()
 			if len(parts) >= 3:
-				print(parts[2])
+				logger.info(parts[2])
 	return 0
 
 
@@ -43,29 +48,29 @@ def net_traffic_summary(argv: list[str]) -> int:
 		lines = [line for line in result.stdout.splitlines() if line and not line.startswith("Iface")]
 		interfaces = [line.split()[0] for line in lines if line.split()]
 
-	dev_lines = Path("/proc/net/dev").read_text(errors="ignore").splitlines()
+	dev_lines = Path("/proc/net/dev").read_text(encoding="utf-8", errors="ignore").splitlines()
 	for iface in interfaces:
-		print(f"{iface}:")
-		line = next((l for l in dev_lines if f"{iface}:" in l), "")
+		logger.info("%s:", iface)
+		line = next((entry for entry in dev_lines if f"{iface}:" in entry), "")
 		if not line:
-			print("---")
+			logger.info("---")
 			continue
 		parts = line.split()
 		if len(parts) >= 10:
 			rx = float(parts[1]) / 1024 / 1024
 			tx = float(parts[9]) / 1024 / 1024
 			total = rx + tx
-			print(f"RX: {rx} MiB\nTX: {tx} MiB\nTotal: {total} MiB")
-		print("---")
+			logger.info("RX: %s MiB\nTX: %s MiB\nTotal: %s MiB", rx, tx, total)
+		logger.info("---")
 	return 0
 
 
 def network_reset_iptables(argv: list[str]) -> int:
 	cmds = ["ip6tables", "iptables"]
-	print(f"running for {' '.join(cmds)}")
+	logger.info("running for %s", " ".join(cmds))
 
 	for cmd in cmds:
-		print(f"running {cmd}...")
+		logger.info("running %s...", cmd)
 		run(["sudo", cmd, "-F"])
 		run(["sudo", cmd, "-F", "FORWARD"])
 		run(["sudo", cmd, "-F", "INPUT"])
@@ -86,14 +91,14 @@ def network_reset_iptables(argv: list[str]) -> int:
 		run(["sudo", cmd, "-t", "nat", "-P", "PREROUTING", "ACCEPT"])
 		run(["sudo", cmd, "-t", "nat", "-X"])
 		run(["sudo", cmd, "-X"])
-		print(f"finish {cmd}")
+		logger.info("finish %s", cmd)
 
 	run(["sudo", "ufw", "--force", "reset"])
 	run(["sudo", "ufw", "--force", "enable"])
 
-	print("restoring rules")
+	logger.info("restoring rules")
 	run(["bash", str(Path.home() / "sync/linux/ufw-custom.txt")])
-	print("")
+	logger.info("")
 	run(["sudo", "ufw", "--force", "reload"])
 	run(["sudo", "ufw", "status", "numbered"])
 	return 0
@@ -130,7 +135,7 @@ def vpn_get_ips(argv: list[str]) -> int:
 		return 1
 	ips = _vpn_get_ips_list(argv[0])
 	if ips:
-		print("\n".join(ips))
+		logger.info("\n".join(ips))
 	return 0
 
 
@@ -140,7 +145,7 @@ def vpn_ip_subnet(argv: list[str]) -> int:
 	parts = argv[0].split(".")
 	if len(parts) < 3:
 		return 1
-	print(".".join(parts[:3]) + ".0/24")
+	logger.info("%s.0/24", ".".join(parts[:3]))
 	return 0
 
 
@@ -166,7 +171,7 @@ def vpn_ip(argv: list[str]) -> int:
 	for line in result.stdout.splitlines():
 		parts = line.split()
 		if len(parts) >= 4:
-			print(parts[3])
+			logger.info(parts[3])
 	return 0
 
 
@@ -193,16 +198,16 @@ def vpn_add_route(argv: list[str]) -> int:
 def vpn_add_routes(argv: list[str]) -> int:
 	file_path = argv[0] if argv else last_backup_version("vpn-routes", "csv")
 	if not file_path:
-		print("no vpn-routes file found")
+		logger.info("no vpn-routes file found")
 		return 0
 	new_file = re.sub(r"[0-9]+", now_value(), str(file_path))
-	total = len(Path(file_path).read_text(errors="ignore").splitlines())
+	total = len(Path(file_path).read_text(encoding="utf-8", errors="ignore").splitlines())
 
-	print(f"\U0001F6E1\uFE0F adding my routes from {file_path} to VPN ({total})")
+	logger.info("\U0001f6e1\ufe0f adding my routes from %s to VPN (%s)", file_path, total)
 
 	local_vpn_ip = argv[1] if len(argv) > 1 else _vpn_ip_value()
 	if not local_vpn_ip:
-		print("VPN IP not found")
+		logger.info("VPN IP not found")
 		return 0
 
 	count = 0
@@ -211,7 +216,7 @@ def vpn_add_routes(argv: list[str]) -> int:
 	new_file_path = Path(new_file)
 	new_file_path.parent.mkdir(parents=True, exist_ok=True)
 
-	for line in Path(file_path).read_text(errors="ignore").splitlines():
+	for line in Path(file_path).read_text(encoding="utf-8", errors="ignore").splitlines():
 		count += 1
 		parts = line.split(";")
 		host = parts[0] if parts else ""
@@ -219,7 +224,7 @@ def vpn_add_routes(argv: list[str]) -> int:
 		down_at = parts[2] if len(parts) > 2 else ""
 
 		if down_at:
-			with new_file_path.open("a") as handle:
+			with new_file_path.open("a", encoding="utf-8") as handle:
 				handle.write(line + "\n")
 			continue
 
@@ -228,7 +233,7 @@ def vpn_add_routes(argv: list[str]) -> int:
 			entry = f"{host};{now_value()};"
 		else:
 			entry = f"{host};{up_at};{now_value()}"
-		with new_file_path.open("a") as handle:
+		with new_file_path.open("a", encoding="utf-8") as handle:
 			handle.write(entry + "\n")
 
 		progress_bar([str(count), str(total), host])

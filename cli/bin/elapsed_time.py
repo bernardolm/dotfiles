@@ -1,12 +1,16 @@
-#!/usr/bin/env python3
+#!/usr/bin/env /opt/homebrew/bin/python3
 from __future__ import annotations
 
+import logging
 import os
-from pathlib import Path
 import re
 import sys
 import time
-from typing import Sequence
+from collections.abc import Sequence
+from pathlib import Path
+
+logging.basicConfig(level=logging.INFO, stream=sys.stdout)
+logger = logging.getLogger()
 
 _COLORS: dict[str, str] = {
 	"no": "\033[0m",
@@ -140,7 +144,7 @@ def _cli_set(args: list[str]) -> int:
 def _cli_get(args: list[str]) -> int:
 	value = elapsed_read(args)
 	if value is not None:
-		print(value)
+		logger.info(value)
 	return 0
 
 
@@ -150,7 +154,7 @@ def _cli_del(args: list[str]) -> int:
 
 
 def _cli_status(args: list[str]) -> int:
-	print(elapsed_status_text())
+	logger.info(elapsed_status_text())
 	return 0
 
 
@@ -163,7 +167,7 @@ def _cli_value(args: list[str]) -> int:
 		return 1
 	value = elapsed_value(start_ms)
 	if value:
-		print(value)
+		logger.info(value)
 	return 0
 
 

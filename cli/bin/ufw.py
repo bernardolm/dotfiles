@@ -1,8 +1,13 @@
 from __future__ import annotations
 
+import logging
+import sys
 from pathlib import Path
 
-from pyfunctions.common import run
+from common import run
+
+logging.basicConfig(level=logging.INFO, stream=sys.stdout)
+logger = logging.getLogger()
 
 
 def ufw_backup(argv: list[str]) -> int:
@@ -16,7 +21,7 @@ def ufw_backup(argv: list[str]) -> int:
 
 def ufw_start(argv: list[str]) -> int:
 	ufw_conf = Path("/etc/default/ufw")
-	content = ufw_conf.read_text(errors="ignore") if ufw_conf.exists() else ""
+	content = ufw_conf.read_text(encoding="utf-8", errors="ignore") if ufw_conf.exists() else ""
 	if "IPV6=yes" not in content:
 		block = (
 			"\n\n# Set to yes to apply rules to support IPv6 (no means only IPv6 on loopback\n"
@@ -24,12 +29,12 @@ def ufw_start(argv: list[str]) -> int:
 			"# the changes to take affect.\nIPV6=yes"
 		)
 		run(["sudo", "tee", "-a", str(ufw_conf)], input_data=block)
-		print("add ipv6!")
+		logger.info("add ipv6!")
 		for idx, line in enumerate((content + block).splitlines(), start=1):
 			if "IPV6" in line:
-				print(f"{idx}:{line}")
+				logger.info("%s:%s", idx, line)
 	else:
-		print("ipv6 is already enabled")
+		logger.info("ipv6 is already enabled")
 
 	rules_glob = [
 		"/etc/ufw/after.rules.*",

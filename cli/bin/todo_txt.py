@@ -1,10 +1,14 @@
 from __future__ import annotations
 
+import logging
 import os
 import re
 import sys
 
-from pyfunctions.common import run
+from common import run
+
+logging.basicConfig(level=logging.INFO, stream=sys.stdout)
+logger = logging.getLogger()
 
 
 def _read_stdin() -> list[str]:
@@ -13,7 +17,7 @@ def _read_stdin() -> list[str]:
 
 def _write_lines(lines: list[str]) -> None:
 	if lines:
-		print("\n".join(lines))
+		logger.info("\n".join(lines))
 
 
 def todotxt_hide_create_date(argv: list[str]) -> int:
@@ -46,7 +50,7 @@ def todotxt_hide_projects(argv: list[str]) -> int:
 
 def todotxt_highlight_project_and_context(argv: list[str]) -> int:
 	lines = _read_stdin()
-	cleaned = [re.sub(r"[@+](\w)", "\U0001F3F7 \1", line) for line in lines]
+	cleaned = [re.sub(r"[@+](\w)", "\U0001f3f7 \1", line) for line in lines]
 	_write_lines(cleaned)
 	return 0
 
@@ -69,7 +73,7 @@ def todo_zsh(argv: list[str]) -> int:
 	text = result.stdout
 	lines = text.splitlines()
 	lines = [re.sub(r"[0-9]{4}-[0-9]{2}-[0-9]{2}\s?", "", line) for line in lines]
-	lines = [re.sub(r"[@+](\w)", "\U0001F3F7 \1", line) for line in lines]
+	lines = [re.sub(r"[@+](\w)", "\U0001f3f7 \1", line) for line in lines]
 	lines = [re.sub(r"[@+](\w)", r"\1", line) for line in lines]
 	_write_lines(lines)
 	return 0

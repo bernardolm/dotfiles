@@ -1,10 +1,15 @@
-#!/usr/bin/env python3
+#!/usr/bin/env /opt/homebrew/bin/python3
 from __future__ import annotations
 
-from pathlib import Path
+import logging
 import re
+import sys
+from pathlib import Path
 
 from common import git_staged_files, repo_root
+
+logging.basicConfig(level=logging.INFO, stream=sys.stdout)
+logger = logging.getLogger()
 
 _LEADING_WHITESPACE_RE = re.compile(r"^([ \t]+)")
 _INDENTED_CONTENT_RE = re.compile(r"^[ \t]+[^ \t\r\n]")
@@ -57,11 +62,11 @@ def _supports_tab_indentation(path: Path) -> bool:
 	# Python files are normalized by yapf/isort/unimport in pre-commit.
 	if name.endswith(".py"):
 		return False
-	if name.endswith(".yml") or name.endswith(".yaml"):
+	if name.endswith((".yml", ".yaml")):
 		return False
 	if name in {"Dockerfile", "Makefile"}:
 		return True
-	if name.startswith("Dockerfile.") or name.startswith("Makefile."):
+	if name.startswith(("Dockerfile.", "Makefile.")):
 		return True
 	return any(name.endswith(suffix) for suffix in _SUPPORTED_SUFFIXES)
 
@@ -106,7 +111,7 @@ def _normalize_line(line: str, unit: int) -> str:
 	tab_count = prefix.count("\t")
 	space_count = prefix.count(" ")
 	extra_tabs = (space_count + unit - 1) // unit if space_count > 0 else 0
-	return ("\t" * (tab_count + extra_tabs)) + line[len(prefix):]
+	return ("\t" * (tab_count + extra_tabs)) + line[len(prefix) :]
 
 
 def _normalize_file(path: Path) -> bool:
@@ -129,9 +134,13 @@ def _normalize_file(path: Path) -> bool:
 
 
 def run(paths: list[str] | None = None) -> int:
-	paths = paths if paths is not None else git_staged_files(
-		repo_root(Path(__file__).resolve()),
-		diff_filter="ACMR",
+	paths = (
+		paths
+		if paths is not None
+		else git_staged_files(
+			repo_root(Path(__file__).resolve()),
+			diff_filter="ACMR",
+		)
 	)
 	for raw_path in paths:
 		path = Path(raw_path)
@@ -140,7 +149,7 @@ def run(paths: list[str] | None = None) -> int:
 		if not _supports_tab_indentation(path):
 			continue
 		if _normalize_file(path):
-			print(raw_path)
+			logger.info(raw_path)
 	return 0
 
 

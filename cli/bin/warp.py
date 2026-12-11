@@ -1,10 +1,14 @@
-#!/usr/bin/env python3
+#!/usr/bin/env /opt/homebrew/bin/python3
 from __future__ import annotations
 
+import logging
 import os
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
+
+logging.basicConfig(level=logging.INFO, stream=sys.stdout)
+logger = logging.getLogger()
 
 APP = Path("/Applications/Cloudflare WARP.app")
 WARP_CLI = APP / "Contents/Resources/warp-cli"
@@ -16,17 +20,20 @@ UID = os.getuid()
 
 
 def run(command: list[str], check: bool = False) -> int:
-	print("$", " ".join(command))
+	logger.info("%s %s", "$", " ".join(command))
 	return subprocess.run(command, check=check).returncode
 
 
 def running(pattern: str) -> bool:
-	return subprocess.run(["pgrep", "-f", pattern], capture_output=True).returncode == 0
+	return subprocess.run(["pgrep", "-f", pattern], capture_output=True, check=False).returncode == 0
 
 
 def status() -> None:
-	print(f"app:     {'rodando' if running('Cloudflare WARP.app/Contents/MacOS') else 'fechado'}")
-	print(f"serviço: {'rodando' if running('Resources/CloudflareWARP') else 'parado'}")
+	logger.info(
+		"app:     %s",
+		"rodando" if running("Cloudflare WARP.app/Contents/MacOS") else "fechado",
+	)
+	logger.info("serviço: %s", "rodando" if running("Resources/CloudflareWARP") else "parado")
 
 
 def off() -> None:
@@ -50,7 +57,7 @@ def on() -> None:
 def main() -> int:
 	actions = {"on": on, "off": off, "status": status}
 	if len(sys.argv) != 2 or sys.argv[1] not in actions:
-		print(__doc__)
+		logger.info(__doc__)
 		return 1
 	actions[sys.argv[1]]()
 	return 0

@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env /opt/homebrew/bin/python3
 """
 Search for .zsh_history* files across multiple folders; merge into one file with
 invalid lines removed, lines sorted ascending, and duplicates removed.
@@ -12,21 +12,22 @@ $HOME/tmp/zsh_history/{YYMMDD}/{execution_name}/.
 from __future__ import annotations
 
 import argparse
-from concurrent.futures import as_completed, ThreadPoolExecutor
-from datetime import datetime, timezone
 import gc
-from heapq import merge as heapq_merge
-from itertools import chain
 import logging
 import os
-from pathlib import Path
 import resource
 import shutil
 import signal
 import sys
 import threading
 import time
-from typing import Any, Iterator
+from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import UTC, datetime
+from heapq import merge as heapq_merge
+from itertools import chain
+from pathlib import Path
+from typing import Any
 
 # -----------------------------------------------------------------------------
 # Config (hardcoded)
@@ -48,8 +49,8 @@ def _set_memory_limit_gb(limit_gb: int) -> None:
 		limit_bytes = limit_gb * (1024**3)
 		resource.setrlimit(resource.RLIMIT_AS, (limit_bytes, limit_bytes))
 		LOG.debug("Memory limit set to %d GiB", limit_gb)
-	except (ValueError, OSError, AttributeError):
-		pass  # Windows has no resource.RLIMIT_AS; or permission denied
+	except ValueError, OSError, AttributeError:
+		pass
 
 
 LOG = logging.getLogger("zsh_history_merge")
@@ -68,7 +69,6 @@ _partial_ctx: dict[str, Any] | None = None
 
 def _save_partial_and_exit(signum: int, _frame: Any = None) -> None:
 	"""On SIGINT/SIGTERM, merge to run_dir/merged, copy to target, exit."""
-	global _partial_ctx
 	if _partial_ctx is None:
 		sys.exit(130 if signum == signal.SIGINT else 143)
 	target = _partial_ctx["final_output"]
@@ -95,7 +95,7 @@ def _save_partial_and_exit(signum: int, _frame: Any = None) -> None:
 
 
 def _dt() -> datetime:
-	return datetime.now(timezone.utc)
+	return datetime.now(UTC)
 
 
 def _normalize(lines: list[str]) -> list[str]:
@@ -180,8 +180,11 @@ def find_files(
 	for root, max_depth in sources:
 		if not root.exists():
 			continue
-		depth_ok = (lambda p, r=root, m=max_depth: len(p.relative_to(r).parts) <= m
-								) if max_depth is not None else (lambda p: True)
+		depth_ok = (
+			(lambda p, r=root, m=max_depth: len(p.relative_to(r).parts) <= m)
+			if max_depth is not None
+			else (lambda p: True)
+		)
 		files = [p for p in root.rglob(pattern) if p.is_file() and p.name != exclude and depth_ok(p)]
 		yield from files
 		if files:
@@ -232,17 +235,18 @@ def _parse_args() -> argparse.Namespace:
 		"--log-level",
 		choices=["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"],
 		metavar="LEVEL",
-		help="Override -q/-v."
+		help="Override -q/-v.",
 	)
 	return p.parse_args()
 
 
 def main() -> int:
 	args = _parse_args()
-	level = getattr(logging, args.log_level) if args.log_level else (
-		logging.DEBUG if args.verbose else (logging.WARNING if args.quiet else logging.INFO)
+	level = (
+		getattr(logging, args.log_level)
+		if args.log_level
+		else (logging.DEBUG if args.verbose else (logging.WARNING if args.quiet else logging.INFO))
 	)
-	logging.basicConfig(level=level, format="%(levelname)s: %(message)s")
 	LOG.setLevel(level)
 
 	_set_memory_limit_gb(MEMORY_LIMIT_GB)
@@ -294,14 +298,17 @@ def main() -> int:
 	try:
 		with ThreadPoolExecutor(max_workers=workers) as executor:
 			futures = [
-				executor.submit(process_one, p, current=j + 1, total=total_files, dry_run=dry_run) for j, p in enumerate(found)
+				executor.submit(process_one, p, current=j + 1, total=total_files, dry_run=dry_run)
+				for j, p in enumerate(found)
 			]
 			for fut in as_completed(futures):
 				if (chunk := fut.result()) is not None:
 					all_chunks.append(chunk)
 					bucket_line_count += len(chunk)
 					if not dry_run and bucket_line_count >= BUCKET_LINE_LIMIT and all_chunks:
-						_process_transitory_into_final(all_chunks, final_bucket, partial_buckets_dir, bucket_paths, dry_run)
+						_process_transitory_into_final(
+							all_chunks, final_bucket, partial_buckets_dir, bucket_paths, dry_run
+						)
 						bucket_line_count = 0
 				completed += 1
 				now = time.monotonic()
@@ -329,7 +336,7 @@ def main() -> int:
 			with target_path.open(encoding="utf-8", errors="replace") as f:
 				line_count = sum(1 for _ in f)
 			size_kb = target_path.stat().st_size / 1024
-			LOG.info(f"zsh history merged: {line_count} lines, {size_kb:.1f} KB")
+			LOG.info("zsh history merged: %s lines, %.1f KB", line_count, size_kb)
 		except OSError as e:
 			LOG.warning("Could not copy to target: %s", e)
 	return 0

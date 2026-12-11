@@ -1,17 +1,27 @@
-#!/usr/bin/env python3
+#!/usr/bin/env /opt/homebrew/bin/python3
 from __future__ import annotations
 
-from datetime import datetime
+import logging
 import os
-from pathlib import Path
 import random
 import re
 import sys
 import time
-from typing import Callable
+from collections.abc import Callable
+from datetime import datetime
+from pathlib import Path
 
 from common import is_truthy
-from elapsed_time import elapsed_delete, elapsed_path, elapsed_read, elapsed_set, elapsed_value
+from elapsed_time import (
+	elapsed_delete,
+	elapsed_path,
+	elapsed_read,
+	elapsed_set,
+	elapsed_value,
+)
+
+logging.basicConfig(level=logging.INFO, stream=sys.stdout)
+logger = logging.getLogger()
 
 _COLORS: dict[str, str] = {
 	"no": "\033[0m",
@@ -65,7 +75,7 @@ def _trace_hint() -> str:
 	if not _trace_enabled():
 		return ""
 	try:
-		frame = sys._getframe(3)  # noqa: SLF001
+		frame = sys._getframe(3)
 	except ValueError:
 		return ""
 	return f" ({Path(frame.f_code.co_filename).name}:{frame.f_lineno})"
@@ -119,9 +129,9 @@ def log_is_command_success(argv: list[str]) -> int:
 		except ValueError:
 			status = 1
 	if status == 0:
-		print(f"{color('bg_green')}➿ 😉{color('no')}")
+		logger.info("%s➿ 😉%s", color("bg_green"), color("no"))
 	else:
-		print(f"{color('bg_red')}➿ 🤬{color('no')}")
+		logger.info("%s➿ 🤬%s", color("bg_red"), color("no"))
 	return 0
 
 
@@ -169,9 +179,11 @@ def log_waiting(argv: list[str]) -> int:
 		remaining -= 1
 		if remaining <= 0:
 			break
-		log_echo([
-			f"{_join(argv)} {color('gray')}is taking too long to load{color('no')} {_emoji_random([])}",
-		])
+		log_echo(
+			[
+				f"{_join(argv)} {color('gray')}is taking too long to load{color('no')} {_emoji_random([])}",
+			]
+		)
 	return 0
 
 

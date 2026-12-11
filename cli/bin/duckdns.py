@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import os
 
+from common import run
 from logger import log_error, log_info, log_warn
-from pyfunctions.common import run
 
 
 def duckdns_update(argv: list[str]) -> int:

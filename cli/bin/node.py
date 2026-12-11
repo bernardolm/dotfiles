@@ -1,9 +1,8 @@
 from __future__ import annotations
 
 import os
-from pathlib import Path
 
-from pyfunctions.common import dotfiles_root, run
+from common import dotfiles_root, run
 
 
 def node(argv: list[str]) -> int:

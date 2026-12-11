@@ -3,4 +3,4 @@
 import os
 import sys
 
-os.system('meld "%s" "%s"' % (sys.argv[2], sys.argv[5]))
+os.system(f'meld "{sys.argv[2]}" "{sys.argv[5]}"')

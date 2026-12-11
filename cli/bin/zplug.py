@@ -3,8 +3,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from common import run
 from logger import log_finish, log_start
-from pyfunctions.common import run
 
 
 def zplug_reset(argv: list[str]) -> int:

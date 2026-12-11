@@ -1,23 +1,16 @@
 from __future__ import annotations
 
 import os
-from pathlib import Path
 import sys
-
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-	sys.path.insert(0, str(ROOT))
-
-from bin.platform import platform
+from pathlib import Path
 
 __all__ = ["default_code_cli_locations"]
 
 
 def default_code_cli_locations() -> list[Path]:
-	os_name = platform()
 	locations: list[Path] = []
 
-	if os_name == "windows":
+	if sys.platform in {"win32", "cygwin"}:
 		env_paths = [
 			os.environ.get("LOCALAPPDATA"),
 			os.environ.get("PROGRAMFILES"),
@@ -38,7 +31,7 @@ def default_code_cli_locations() -> list[Path]:
 				locations.append(base_path / suffix)
 		return locations
 
-	if os_name == "darwin":
+	if sys.platform == "darwin":
 		locations.extend(
 			[
 				Path("/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"),

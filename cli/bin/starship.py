@@ -1,8 +1,6 @@
 from __future__ import annotations
 
-from pathlib import Path
-
-from pyfunctions.common import dotfiles_root, run
+from common import dotfiles_root, run
 
 
 def starship_update_nerd_font(argv: list[str]) -> int:
