@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env /opt/homebrew/bin/python3
 """
 Print zsh history stats for Starship custom.history_lines: "lines / sizeKB".
 Uses $HISTFILE; defaults to $HOME/sync/.zsh_history if unset.
