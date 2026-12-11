@@ -1,3 +1,0 @@
-new_tab
-cd ~
-launch --hold /opt/homebrew/bin/python3 /Users/bernardo/dotfiles/cli/bin/vpn.py

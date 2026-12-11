@@ -1,6 +1,50 @@
-launch --type=os-window-dock --dock-edge=top --dock-size=3 --dock-skip-focus --color=$HOME/.config/kitty/bars/top.conf --spacing=padding=0 --spacing=margin=0 sh -c 'exec python3 "$HOME/.config/kitty/bars/top.py"'
+launch --type=os-window-dock --dock-edge=top --dock-size=1 --dock-skip-focus --color=$HOME/.config/kitty/bars/top.conf --spacing=padding=0 --spacing=margin=0 sh -c 'exec /opt/homebrew/bin/python3 "$HOME/.config/kitty/bars/top.py"'
 
-launch --type=os-window-dock --dock-edge=bottom --dock-size=3 --dock-skip-focus --color=$HOME/.config/kitty/bars/bottom.conf --spacing=padding=0 --spacing=margin=0 sh -c 'exec python3 "$HOME/.config/kitty/bars/bottom.py"'
+launch --type=os-window-dock --dock-edge=bottom --dock-size=1 --dock-skip-focus --color=$HOME/.config/kitty/bars/bottom.conf --spacing=padding=0 --spacing=margin=0 sh -c 'exec /opt/homebrew/bin/python3 "$HOME/.config/kitty/bars/bottom.py"'
 
 cd ~
 launch
+
+# new_tab
+# cd ~
+# launch /opt/homebrew/bin/gh dash
+
+# new_tab
+# cd ~/workspaces/acao-da-cidadania/cloud/gcp/terraform
+# launch
+
+# new_tab
+# cd ~/workspaces/acao-da-cidadania/cloud/cloudflare/terraform
+# launch
+
+# new_tab
+# cd ~/workspaces/acao-da-cidadania/cloud
+# launch
+
+# new_tab
+# cd ~/workspaces/acao-da-cidadania/docker-services
+# launch
+
+# new_tab
+# cd ~
+# launch --hold /opt/homebrew/bin/gcloud compute ssh --tunnel-through-iap vm-04
+
+# new_tab
+# cd ~
+# launch --hold /opt/homebrew/bin/python3 /Users/bernardo/dotfiles/cli/bin/vpn.py
+
+# new_tab
+# cd ~
+# launch /opt/homebrew/bin/gh dash
+
+# new_tab
+# cd ~/workspaces/acao-da-cidadania/acao-lib
+# launch
+
+# new_tab
+# cd ~/workspaces/acao-da-cidadania/reflex-apps
+# launch
+
+# new_tab
+# cd ~/workspaces/acao-da-cidadania/reflex-apps/internal/plataforma
+# launch
