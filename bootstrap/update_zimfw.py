@@ -1,16 +1,11 @@
-#!/usr/bin/env python3
+#!/usr/bin/env /opt/homebrew/bin/python3
 from __future__ import annotations
 
 from pathlib import Path
-import sys
 
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-	sys.path.insert(0, str(ROOT))
-
+from bootstrap.run import run
 from cli.bin.common import dotfiles_dry_run
 from cli.bin.platform import platform
-from bootstrap.run import run
 
 
 def update_zimfw(dry_run: bool = False) -> None:
@@ -21,7 +16,11 @@ def update_zimfw(dry_run: bool = False) -> None:
 	if not zimfw.exists():
 		return
 
-	run(["zsh", "-c", f"source '{zimfw}'; zimfw install -q"], check=False, dry_run=dry_run)
+	run(
+		["zsh", "-c", f"source '{zimfw}'; zimfw install -q"],
+		check=False,
+		dry_run=dry_run,
+	)
 
 
 def main() -> int:

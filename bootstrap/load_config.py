@@ -1,21 +1,24 @@
-#!/usr/bin/env python3
+#!/usr/bin/env /opt/homebrew/bin/python3
 from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
 
+try:
+	import yaml  # type: ignore
+except ImportError:
+	yaml = None
+
 
 def load_config(path: Path) -> dict[str, Any]:
 	content = path.read_text(encoding="utf-8", errors="ignore")
-	try:
-		import yaml  # type: ignore
-
-		data = yaml.safe_load(content)
-		if isinstance(data, dict):
-			return data
-		return {}
-	except Exception:
+	if yaml is None:
 		return _parse_simple_yaml(content)
+	try:
+		data = yaml.safe_load(content)
+	except yaml.YAMLError:
+		return _parse_simple_yaml(content)
+	return data if isinstance(data, dict) else {}
 
 
 _LIST_SECTIONS = {"packages", "go-packages", "python-packages", "uv-tools"}

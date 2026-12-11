@@ -1,5 +1,6 @@
 # dotfiles
 
+<!-- trunk-ignore(markdownlint/MD013) -->
 Dotfiles repository to keep a consistent cli environment across macOS, Windows (PowerShell + WSL), Ubuntu/Debian server, and Alpine, with as much sharing as possible.
 
 ## what this repository configures
@@ -16,16 +17,16 @@ Prerequisite: clone into `~/dotfiles`.
 
 ```bash
 cd ~/dotfiles
-python3 bootstrap/bootstrap.py
+python3 -m bootstrap
 ```
 
 Useful modes:
 
 ```bash
-DOTFILES_DRY_RUN=1 python3 bootstrap/bootstrap.py
-DOTFILES_BOOTSTRAP_LINK=0 python3 bootstrap/bootstrap.py
-DOTFILES_BOOTSTRAP_INSTALL_PACKAGES=0 python3 bootstrap/bootstrap.py
-DOTFILES_OS_PROFILE=server python3 bootstrap/bootstrap.py
+DOTFILES_DRY_RUN=1 python3 -m bootstrap
+DOTFILES_BOOTSTRAP_LINK=0 python3 -m bootstrap
+DOTFILES_BOOTSTRAP_INSTALL_PACKAGES=0 python3 -m bootstrap
+DOTFILES_OS_PROFILE=server python3 -m bootstrap
 ```
 
 ## main structure

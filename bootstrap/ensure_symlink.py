@@ -1,15 +1,15 @@
-#!/usr/bin/env python3
+#!/usr/bin/env /opt/homebrew/bin/python3
 from __future__ import annotations
 
+import logging
 import os
-from pathlib import Path
 import sys
-
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-	sys.path.insert(0, str(ROOT))
+from pathlib import Path
 
 from cli.bin.common import dotfiles_dry_run
+
+logging.basicConfig(level=logging.INFO, stream=sys.stdout)
+logger = logging.getLogger()
 
 
 def ensure_symlink(src: Path, dest: Path, dry_run: bool = False) -> None:
@@ -22,8 +22,8 @@ def ensure_symlink(src: Path, dest: Path, dry_run: bool = False) -> None:
 				except OSError:
 					pass
 			backup = dest.with_suffix(dest.suffix + ".bak")
-			print(f"DRY-RUN: mv {dest} {backup}")
-		print(f"DRY-RUN: ln -s {src} {dest}")
+			logger.info("DRY-RUN: mv %s %s", dest, backup)
+		logger.info("DRY-RUN: ln -s %s %s", src, dest)
 		return
 
 	dest.parent.mkdir(parents=True, exist_ok=True)
@@ -44,7 +44,7 @@ def main() -> int:
 	src_value = os.environ.get("DOTFILES_SYMLINK_SRC", "").strip()
 	dest_value = os.environ.get("DOTFILES_SYMLINK_DEST", "").strip()
 	if not src_value or not dest_value:
-		print("error: defina DOTFILES_SYMLINK_SRC e DOTFILES_SYMLINK_DEST para usar este script.")
+		logger.info("error: defina DOTFILES_SYMLINK_SRC e DOTFILES_SYMLINK_DEST para usar este script.")
 		return 1
 	dry_run = dotfiles_dry_run()
 	ensure_symlink(Path(src_value).expanduser(), Path(dest_value).expanduser(), dry_run=dry_run)

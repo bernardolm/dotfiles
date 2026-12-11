@@ -1,20 +1,19 @@
-#!/usr/bin/env python3
+#!/usr/bin/env /opt/homebrew/bin/python3
 from __future__ import annotations
 
+import logging
 import os
-from pathlib import Path
 import shutil
 import sys
-
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-	sys.path.insert(0, str(ROOT))
-
-from cli.bin.common import dotfiles_dry_run
-from cli.bin.platform import platform
+from pathlib import Path
 
 from bootstrap.ensure_symlink import ensure_symlink
 from bootstrap.repo_root import repo_root
+from cli.bin.common import dotfiles_dry_run
+from cli.bin.platform import platform
+
+logging.basicConfig(level=logging.INFO, stream=sys.stdout)
+logger = logging.getLogger()
 
 
 def link_dotfiles(
@@ -38,7 +37,7 @@ def link_dotfiles(
 
 	if dotfiles_home != root:
 		if dry_run:
-			print(f"DRY-RUN: ln -s {root} {dotfiles_home}")
+			logger.info("DRY-RUN: ln -s %s %s", root, dotfiles_home)
 			return
 		if not dotfiles_home.exists() and not dotfiles_home.is_symlink():
 			dotfiles_home.symlink_to(root)
@@ -91,7 +90,7 @@ def _link_windows_terminal_and_powershell(root: Path, system: str, dry_run: bool
 
 	localappdata = os.environ.get("LOCALAPPDATA", "").strip()
 	if not localappdata:
-		print("warning: LOCALAPPDATA not set; skipping Windows Terminal settings.")
+		logger.info("warning: LOCALAPPDATA not set; skipping Windows Terminal settings.")
 		return
 
 	terminal_settings_src = root / "cli/windows-cli/settings.json"
@@ -107,7 +106,7 @@ def _link_windows_terminal_and_powershell(root: Path, system: str, dry_run: bool
 		existing_destinations = [terminal_settings_candidates[0]]
 
 	if not existing_destinations:
-		print("warning: Windows Terminal not detected; skipping settings.json.")
+		logger.info("warning: Windows Terminal not detected; skipping settings.json.")
 		return
 
 	for dest in existing_destinations:
@@ -116,7 +115,7 @@ def _link_windows_terminal_and_powershell(root: Path, system: str, dry_run: bool
 
 def _ensure_link_or_copy(src: Path, dest: Path, dry_run: bool = False) -> None:
 	if not src.exists():
-		print(f"warning: source not found, skipping: {src}")
+		logger.info("warning: source not found, skipping: %s", src)
 		return
 
 	try:
@@ -126,7 +125,7 @@ def _ensure_link_or_copy(src: Path, dest: Path, dry_run: bool = False) -> None:
 		pass
 
 	if dry_run:
-		print(f"DRY-RUN: cp {src} {dest}")
+		logger.info("DRY-RUN: cp %s %s", src, dest)
 		return
 
 	dest.parent.mkdir(parents=True, exist_ok=True)

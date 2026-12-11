@@ -1,18 +1,17 @@
-#!/usr/bin/env python3
+#!/usr/bin/env /opt/homebrew/bin/python3
 from __future__ import annotations
 
+import logging
 import os
-from pathlib import Path
 import sys
-
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-	sys.path.insert(0, str(ROOT))
-
-from cli.bin.common import dotfiles_dry_run
+from pathlib import Path
 
 from bootstrap.context import resolve_profile, select_config_path
 from bootstrap.platform_bootstrap import platform_bootstrap
+from cli.bin.common import dotfiles_dry_run
+
+logging.basicConfig(level=logging.INFO, stream=sys.stdout)
+logger = logging.getLogger()
 
 
 def run_platform_entrypoint(
@@ -27,7 +26,7 @@ def run_platform_entrypoint(
 	try:
 		resolved_profile = resolve_profile(profile, platform_name=platform_name)
 	except ValueError as exc:
-		print(str(exc))
+		logger.info(str(exc))
 		return 1
 
 	if config is None:
@@ -36,7 +35,7 @@ def run_platform_entrypoint(
 		config_path = Path(config).expanduser()
 
 	if not config_path.exists():
-		print(f"bootstrap config not found: {config_path}")
+		logger.info("bootstrap config not found: %s", config_path)
 		return 1
 
 	os.environ["DOTFILES_OS_PROFILE"] = resolved_profile
@@ -49,7 +48,12 @@ def run_platform_entrypoint(
 		platform_name=platform_name,
 	)
 	if result == 0:
-		print(f"Bootstrap finished (platform={platform_name}, profile={resolved_profile}, config={config_path}).")
+		logger.info(
+			"Bootstrap finished (platform=%s, profile=%s, config=%s).",
+			platform_name,
+			resolved_profile,
+			config_path,
+		)
 	return result
 
 

@@ -1,17 +1,17 @@
-#!/usr/bin/env python3
+#!/usr/bin/env /opt/homebrew/bin/python3
 from __future__ import annotations
 
+import logging
 import os
-from pathlib import Path
 import shlex
 import subprocess
 import sys
-
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-	sys.path.insert(0, str(ROOT))
+from pathlib import Path
 
 from cli.bin.common import dotfiles_dry_run, env_bool
+
+logging.basicConfig(level=logging.INFO, stream=sys.stdout)
+logger = logging.getLogger()
 
 
 def run(
@@ -22,7 +22,7 @@ def run(
 	cwd: Path | None = None,
 ) -> int:
 	if dry_run:
-		print("DRY-RUN:", " ".join(shlex.quote(part) for part in cmd))
+		logger.info("%s %s", "DRY-RUN:", " ".join(shlex.quote(part) for part in cmd))
 		return 0
 
 	completed = subprocess.run(cmd, check=False, env=env, cwd=str(cwd) if cwd else None)
@@ -34,7 +34,7 @@ def run(
 def main() -> int:
 	cmd_value = os.environ.get("DOTFILES_RUN_CMD", "").strip()
 	if not cmd_value:
-		print("No command provided. Set DOTFILES_RUN_CMD.")
+		logger.info("No command provided. Set DOTFILES_RUN_CMD.")
 		return 1
 
 	dry_run = dotfiles_dry_run()

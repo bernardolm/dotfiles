@@ -1,17 +1,17 @@
-#!/usr/bin/env python3
+#!/usr/bin/env /opt/homebrew/bin/python3
 from __future__ import annotations
 
+import logging
 import os
-from pathlib import Path
 import sys
+from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-	sys.path.insert(0, str(ROOT))
-
-from cli.bin.common import dotfiles_dry_run
 from bootstrap.ensure_symlink import ensure_symlink
 from bootstrap.repo_root import repo_root
+from cli.bin.common import dotfiles_dry_run
+
+logging.basicConfig(level=logging.INFO, stream=sys.stdout)
+logger = logging.getLogger()
 
 
 def ensure_delta_config(platform_name: str, dry_run: bool = False) -> None:
@@ -21,7 +21,7 @@ def ensure_delta_config(platform_name: str, dry_run: bool = False) -> None:
 
 	if platform_name in {"darwin", "wsl", "ubuntu", "linux", "alpine"}:
 		if not delta_src.exists():
-			print(f"warning: delta source not found, skipping: {delta_src}")
+			logger.info("warning: delta source not found, skipping: %s", delta_src)
 			return
 		ensure_symlink(delta_src, delta_dest, dry_run=dry_run)
 		return
@@ -33,7 +33,7 @@ def ensure_delta_config(platform_name: str, dry_run: bool = False) -> None:
 def main() -> int:
 	platform_name = (os.environ.get("DOTFILES_PLATFORM") or "").strip().lower()
 	if not platform_name:
-		print("warning: DOTFILES_PLATFORM not set; ensure_delta_config skipped.")
+		logger.info("warning: DOTFILES_PLATFORM not set; ensure_delta_config skipped.")
 		return 0
 	dry_run = dotfiles_dry_run()
 	ensure_delta_config(platform_name, dry_run=dry_run)

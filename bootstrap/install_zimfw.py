@@ -1,16 +1,11 @@
-#!/usr/bin/env python3
+#!/usr/bin/env /opt/homebrew/bin/python3
 from __future__ import annotations
 
 from pathlib import Path
-import sys
 
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-	sys.path.insert(0, str(ROOT))
-
+from bootstrap.run import run
 from cli.bin.common import dotfiles_dry_run
 from cli.bin.platform import platform
-from bootstrap.run import run
 
 
 def install_zimfw(dry_run: bool = False) -> None:
@@ -23,8 +18,7 @@ def install_zimfw(dry_run: bool = False) -> None:
 		return
 
 	run(
-		["git", "clone", "https://github.com/zimfw/zimfw.git",
-			str(zim_home)],
+		["git", "clone", "https://github.com/zimfw/zimfw.git", str(zim_home)],
 		check=False,
 		dry_run=dry_run,
 	)

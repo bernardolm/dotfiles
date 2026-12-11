@@ -1,16 +1,10 @@
-#!/usr/bin/env python3
+#!/usr/bin/env /opt/homebrew/bin/python3
 from __future__ import annotations
 
+import logging
 import os
-from pathlib import Path
 import sys
-
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-	sys.path.insert(0, str(ROOT))
-
-from cli.bin.common import dotfiles_dry_run, is_falsey, is_truthy
-from cli.bin.platform import platform
+from pathlib import Path
 
 from bootstrap.context import resolve_profile, select_config_path
 from bootstrap.ensure_delta_config import ensure_delta_config
@@ -19,19 +13,24 @@ from bootstrap.link_dotfiles import link_dotfiles
 from bootstrap.platform_bootstrap import platform_bootstrap
 from bootstrap.repo_root import repo_root
 from bootstrap.update_zimfw import update_zimfw
+from cli.bin.common import dotfiles_dry_run, is_falsey, is_truthy
+from cli.bin.platform import platform
+
+logging.basicConfig(level=logging.INFO, stream=sys.stdout)
+logger = logging.getLogger()
 
 
 def bootstrap_flow(install_packages: bool, link: bool, profile: str | None, dry_run: bool) -> int:
 	platform_name = platform()
 	resolved_platform = _resolve_platform_bootstrap(platform_name)
 	if not resolved_platform:
-		print(f"unsupported platform for bootstrap: {platform_name}")
+		logger.info("unsupported platform for bootstrap: %s", platform_name)
 		return 1
 
 	try:
 		resolved_profile = resolve_profile(profile, platform_name=resolved_platform)
 	except ValueError as exc:
-		print(str(exc))
+		logger.info(str(exc))
 		return 1
 
 	os.environ["DOTFILES_OS_PROFILE"] = resolved_profile
@@ -39,7 +38,7 @@ def bootstrap_flow(install_packages: bool, link: bool, profile: str | None, dry_
 
 	config_path = select_config_path(resolved_platform, resolved_profile)
 	if not config_path.exists():
-		print(f"bootstrap config not found: {config_path}")
+		logger.info("bootstrap config not found: %s", config_path)
 		return 1
 
 	if link:
@@ -64,9 +63,11 @@ def bootstrap_flow(install_packages: bool, link: bool, profile: str | None, dry_
 		if result != 0:
 			return result
 
-	print(
-		"Bootstrap finished "
-		f"(platform={resolved_platform}, profile={resolved_profile}, config={config_path.relative_to(repo_root())})."
+	logger.info(
+		"Bootstrap finished (platform=%s, profile=%s, config=%s).",
+		resolved_platform,
+		resolved_profile,
+		config_path.relative_to(repo_root()),
 	)
 	return 0
 

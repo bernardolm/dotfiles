@@ -1,18 +1,12 @@
-#!/usr/bin/env python3
+#!/usr/bin/env /opt/homebrew/bin/python3
 from __future__ import annotations
 
 import os
-from pathlib import Path
 import socket
-import sys
-
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-	sys.path.insert(0, str(ROOT))
-
-from cli.bin.platform import platform
+from pathlib import Path
 
 from bootstrap.repo_root import repo_root
+from cli.bin.platform import platform
 
 VALID_PROFILES = {"desktop", "server"}
 

@@ -1,22 +1,22 @@
-#!/usr/bin/env python3
+#!/usr/bin/env /opt/homebrew/bin/python3
 from __future__ import annotations
 
+import logging
 import os
-from pathlib import Path
 import shlex
 import shutil
+import subprocess
 import sys
 import sysconfig
+from pathlib import Path
 from typing import Any
-
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-	sys.path.insert(0, str(ROOT))
-
-from cli.bin.common import dotfiles_dry_run, is_falsey, is_truthy
 
 from bootstrap.load_config import load_config
 from bootstrap.run import run
+from cli.bin.common import dotfiles_dry_run, is_falsey, is_truthy
+
+logging.basicConfig(level=logging.INFO, stream=sys.stdout)
+logger = logging.getLogger()
 
 # top-level config sections listing packages for a single manager: section -> (manager, executable)
 _MANAGER_SECTIONS = {
@@ -50,12 +50,12 @@ def platform_bootstrap(
 	platform_name: str | None = None,
 ) -> int:
 	if not config_path.exists():
-		print(f"config not found: {config_path}")
+		logger.info("config not found: %s", config_path)
 		return 1
 
 	config = load_config(config_path)
 	if not isinstance(config, dict):
-		print(f"invalid config format: {config_path}")
+		logger.info("invalid config format: %s", config_path)
 		return 1
 
 	resolved_profile = (profile or os.environ.get("DOTFILES_OS_PROFILE", "desktop")).strip().lower()
@@ -66,17 +66,17 @@ def platform_bootstrap(
 	default_manager = str(config.get("package-manager", "")).strip()
 	packages = config.get("packages", [])
 	if not isinstance(packages, list):
-		print("invalid 'packages' section: expected list")
+		logger.info("invalid 'packages' section: expected list")
 		return 1
 
 	sections: list[tuple[list[Any], str]] = [(packages, default_manager)]
 	for section, (manager, executable) in _MANAGER_SECTIONS.items():
 		items = config.get(section) or []
 		if not isinstance(items, list):
-			print(f"invalid '{section}' section: expected list")
+			logger.info("invalid '%s' section: expected list", section)
 			return 1
 		if items and shutil.which(executable) is None:
-			print(f"warning: {executable} executable not found; skipping '{section}'.")
+			logger.info("warning: %s executable not found; skipping '%s'.", executable, section)
 			continue
 		sections.append((items, manager))
 
@@ -93,7 +93,7 @@ def platform_bootstrap(
 				failures += 1
 
 	if failures:
-		print(f"platform bootstrap finished with {failures} failure(s).")
+		logger.info("platform bootstrap finished with %s failure(s).", failures)
 		return 1
 	return 0
 
@@ -125,7 +125,7 @@ def _normalize_package(item: Any) -> dict[str, Any] | None:
 		return pkg
 
 	package_keys: list[tuple[str, Any]] = []
-	for raw_key in pkg.keys():
+	for raw_key in pkg:
 		key = str(raw_key).strip()
 		if key.lower() in _PACKAGE_OPTION_KEYS:
 			continue
@@ -157,10 +157,7 @@ def _is_package_enabled(pkg: dict[str, Any], profile: str, platform_name: str) -
 
 	if platforms and platform_name and platform_name not in platforms:
 		return False
-	if platform_name and platform_name in exclude_platforms:
-		return False
-
-	return True
+	return not (platform_name and platform_name in exclude_platforms)
 
 
 def _to_str_set(value: Any) -> set[str]:
@@ -208,10 +205,10 @@ def _apply_package(pkg: dict[str, Any], default_manager: str, dry_run: bool = Fa
 	if manager == "curl":
 		url = str(pkg.get("curl_url") or pkg.get("url") or "").strip()
 		if not url:
-			print(f"warning: curl package without url: {name}")
+			logger.info("warning: curl package without url: %s", name)
 			return _finalize_result(False, label=name, optional=optional)
 		if action != "install":
-			print(f"warning: unsupported curl action '{action}' for {name}; skipping")
+			logger.info("warning: unsupported curl action '%s' for %s; skipping", action, name)
 			return True
 		ok = _run_shell_command(f"curl -fsSL {shlex.quote(url)} | sh", dry_run=dry_run)
 		return _finalize_result(ok, label=name, optional=optional)
@@ -222,14 +219,19 @@ def _apply_package(pkg: dict[str, Any], default_manager: str, dry_run: bool = Fa
 
 	cmd = _build_manager_cmd(manager, action, name, pkg)
 	if not cmd:
-		print(f"warning: unsupported manager/action for package '{name}' ({manager}/{action}); skipping")
+		logger.info(
+			"warning: unsupported manager/action for package '%s' (%s/%s); skipping",
+			name,
+			manager,
+			action,
+		)
 		return True
 
 	try:
 		run(cmd, check=True, dry_run=dry_run)
 		return True
-	except Exception as exc:
-		print(f"error: command failed for package '{name}': {exc}")
+	except (subprocess.CalledProcessError, OSError) as exc:
+		logger.info("error: command failed for package '%s': %s", name, exc)
 		return _finalize_result(False, label=name, optional=optional)
 
 
@@ -237,7 +239,7 @@ def _finalize_result(ok: bool, label: str, optional: bool) -> bool:
 	if ok:
 		return True
 	if optional:
-		print(f"warning: optional package failed or skipped: {label}")
+		logger.info("warning: optional package failed or skipped: %s", label)
 		return True
 	return False
 
@@ -250,22 +252,22 @@ def _run_shell_command(command: str, dry_run: bool = False) -> bool:
 	try:
 		run(shell_cmd, check=True, dry_run=dry_run)
 		return True
-	except Exception as exc:
-		print(f"error: shell command failed: {exc}")
+	except (subprocess.CalledProcessError, OSError) as exc:
+		logger.info("error: shell command failed: %s", exc)
 		return False
 
 
 def _apply_git_package(name: str, pkg: dict[str, Any], action: str, dry_run: bool = False) -> bool:
 	if action in {"remove", "uninstall"}:
-		print(f"warning: git uninstall is not supported for {name}; skipping")
+		logger.info("warning: git uninstall is not supported for %s; skipping", name)
 		return True
 	if action != "install":
-		print(f"warning: unsupported git action '{action}' for {name}; skipping")
+		logger.info("warning: unsupported git action '%s' for %s; skipping", action, name)
 		return True
 
 	url = str(pkg.get("url", "")).strip()
 	if not url:
-		print(f"warning: git package without url: {name}")
+		logger.info("warning: git package without url: %s", name)
 		return False
 
 	dest_raw = str(pkg.get("dest", "")).strip()
@@ -275,15 +277,19 @@ def _apply_git_package(name: str, pkg: dict[str, Any], action: str, dry_run: boo
 		if dest.exists():
 			git_dir = dest / ".git"
 			if not git_dir.exists():
-				print(f"warning: destination exists but is not a git repository: {dest}")
+				logger.info("warning: destination exists but is not a git repository: %s", dest)
 				return False
-			run(["git", "-C", str(dest), "pull", "--ff-only"], check=True, dry_run=dry_run)
+			run(
+				["git", "-C", str(dest), "pull", "--ff-only"],
+				check=True,
+				dry_run=dry_run,
+			)
 			return True
 
 		run(["git", "clone", url, str(dest)], check=True, dry_run=dry_run)
 		return True
-	except Exception as exc:
-		print(f"error: git command failed for package '{name}': {exc}")
+	except (subprocess.CalledProcessError, OSError) as exc:
+		logger.info("error: git command failed for package '%s': %s", name, exc)
 		return False
 
 
@@ -419,7 +425,7 @@ def _can_run_without_sudo() -> bool:
 def main() -> int:
 	config_value = os.environ.get("DOTFILES_BOOTSTRAP_CONFIG", "").strip()
 	if not config_value:
-		print("error: DOTFILES_BOOTSTRAP_CONFIG not set.")
+		logger.info("error: DOTFILES_BOOTSTRAP_CONFIG not set.")
 		return 1
 	profile = os.environ.get("DOTFILES_OS_PROFILE", "desktop")
 	platform_name = os.environ.get("DOTFILES_PLATFORM", "")
