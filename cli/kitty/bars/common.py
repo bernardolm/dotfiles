@@ -79,7 +79,7 @@ def kitten(*args: str, target: str | None = None) -> str:
 	return subprocess.run(command, capture_output=True, text=True, check=True).stdout.strip()
 
 
-def close_focused_window_or_keep_last() -> bool:
+def close_active_tab_or_reopen_last() -> bool:
 	target = find_socket()
 	state = json.loads(kitten("ls", target=target))
 	os_window = next(
@@ -89,38 +89,17 @@ def close_focused_window_or_keep_last() -> bool:
 	if not os_window:
 		return False
 
-	tabs = os_window.get("tabs", [])
-	docked_ids = {
-		window_id
-		for tab in tabs
-		for group in tab.get("groups", [])
-		if group.get("dock")
-		for window_id in group.get("windows", [])
-	}
-	terminal_windows = [
-		window
-		for tab in tabs
-		for window in tab.get("windows", [])
-		if window.get("id") not in docked_ids and "bars/" not in " ".join(window.get("cmdline", []))
-	]
-	if len(terminal_windows) <= 1:
+	def is_terminal(window: dict) -> bool:
+		return "bars/" not in " ".join(window.get("cmdline", []))
+
+	tabs = [tab for tab in os_window.get("tabs", []) if any(is_terminal(w) for w in tab.get("windows", []))]
+	active = next((tab for tab in tabs if tab.get("is_active")), None)
+	if not active:
 		return False
 
-	focused = next((window for window in terminal_windows if window.get("is_focused")), None)
-	if not focused:
-		active_tab = next((tab for tab in tabs if tab.get("is_active")), None)
-		focused = next(
-			(
-				window
-				for window in (active_tab or {}).get("windows", [])
-				if window.get("id") not in docked_ids and "bars/" not in " ".join(window.get("cmdline", []))
-			),
-			None,
-		)
-	if not focused:
-		return False
-
-	kitten("close-window", "--match", f"id:{focused['id']}", target=target)
+	if len(tabs) <= 1:
+		kitten("launch", "--type=tab", target=target)
+	kitten("close-tab", "--match", f"id:{active['id']}", target=target)
 	return True
 
 
