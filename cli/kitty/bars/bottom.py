@@ -4,7 +4,7 @@ from __future__ import annotations
 from common import DIM, color, folder, git, run_bar
 
 # Widgets are rendered in list order. Move one between LEFT and RIGHT, or reorder it.
-LEFT = [folder, git]
+LEFT = [git, folder]
 RIGHT = []
 
 if __name__ == "__main__":
