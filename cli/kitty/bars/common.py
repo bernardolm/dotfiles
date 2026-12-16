@@ -371,7 +371,7 @@ def folder(ctx: Context, icon: str = "") -> str:
 	return color(icon, BLUE) + color(title, CYAN)
 
 
-def openvpn(ctx: Context, label: str = "openvpn: ") -> str:
+def openvpn(ctx: Context, label: str = "openvpn ") -> str:
 	return color(label, BLUE) + (color("on", GREEN) if openvpn_on() else color("off", RED))
 
 
