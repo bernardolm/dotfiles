@@ -483,5 +483,4 @@ symbolic_links:
   $HOME/.ssh/authorized_keys: $HOME/sync/shared/home/.ssh/authorized_keys
   $HOME/.ssh/config: $HOME/sync/shared/home/.ssh/config
   $HOME/.wakatime.cfg: $HOME/sync/$PLATFORM/home/.wakatime.cfg
-  $HOME/sync: $HOME/Library/CloudStorage/GoogleDrive-bernardo.lou@gmail.com/Meu Drive/dropbox # current storage provider; everything else points at $HOME/sync
   $HOME/dotfiles: $HOME/workspaces/bernardolm/dotfiles
