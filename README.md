@@ -7,7 +7,7 @@ Dotfiles repository to keep a consistent cli environment across macOS, Windows (
 
 - shell: `zsh` (primary), `ash` (alpine), and `powershell` (windows);
 - prompt: `starship`;
-- cli: `wezterm` and `windows terminal`;
+- cli: `wezterm`, `kitty`, `rex` and `windows terminal`;
 - tools: `git`, `ssh`, `tmux`, `nano`, and cli utilities;
 - platform bootstrap in `bootstrap/`.
 
