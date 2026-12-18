@@ -1,5 +1,5 @@
 vpn() {
-	wezterm cli set-tab-title "🛰️  vpn"
+	command -v wezterm >/dev/null && wezterm cli set-tab-title "🛰️  vpn"
 
 	killall -9 openvpn 2>/dev/null || true
 
