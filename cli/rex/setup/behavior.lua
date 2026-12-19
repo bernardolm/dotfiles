@@ -7,4 +7,6 @@ return {
 	{ "client.setting.terminal.selection.copy_on_select", { value = true } },
 	-- Links que abrem outros apps (ex.: zoommtg://, slack://): pergunta antes de abrir. Valores: ask, always, never.
 	{ "client.setting.terminal.links.custom_schemes", { value = "ask" } },
+	-- Fechar a última aba mantém a sessão aberta, sem abas, em vez de fechá-la. Valores: close_session, keep_session.
+	{ "client.setting.interface.tab_closing.last_tab", { value = "keep_session" } },
 }
